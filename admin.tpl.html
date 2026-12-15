@@ -235,7 +235,7 @@ function renderPending() {
       '<div class="row" style="align-items:flex-start">' +
         '<div style="flex:1">' +
           '<div class="nm">' + esc(nm) + ' <span class="pill">' + planName(o.plan) + '</span></div>' +
-          '<div class="meta">' + esc(money(o.amount)) + (city ? ' · ' + esc(city) : '') + ' · ' + ago(o.createdAt) + '</div>' +
+          '<div class="meta">' + [esc(money(o.amount))].concat(city ? [esc(city)] : []).concat([ago(o.createdAt)]).filter(Boolean).join(' · ') + '</div>' +
           '<div class="meta">كود <b class="code" style="color:var(--gold)">' + esc(o.code || codeOf(o.user)) + '</b>' +
             (o.contact ? ' · <span dir="ltr">' + esc(o.contact) + '</span>' : '') + '</div>' +
         '</div>' +

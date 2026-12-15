@@ -18,7 +18,7 @@ service cloud.firestore {
           && request.resource.data.plan == resource.data.plan)
         || (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan'])
           && request.resource.data.plan in ['free', 'بلس', 'جولد']);
-      allow delete: if me(uid);
+      allow delete: if me(uid) || admin();
     }
 
     match /swipes/{s} {

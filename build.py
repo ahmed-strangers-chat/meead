@@ -69,15 +69,6 @@ for bad in ['01000000000', 'name@instapay', '201000000000', '\u0661\u0660\u0660\
 for need in ['INSTAPAY_ADDRESS_HERE', 'payReady', 'deck-scope', 'f-seek', 'e-seek', 'myCode', 'markPaid', 'loadOrder']:
     print(('has: ' if need in out else 'MISSING: ') + need)
 
-# ---- temporary test build: same app, payment switched on with an obvious placeholder ----
-# used only to exercise the InstaPay flow end to end; deleted after the test.
-test = out.replace("payReady: false", "payReady: true", 1)
-test = test.replace("instapay: 'INSTAPAY_ADDRESS_HERE'", "instapay: 'TEST-ADDRESS@instapay'", 1)
-test = test.replace('<head>', '<head>\n<meta name="robots" content="noindex,nofollow">', 1)
-assert "payReady: true" in test and "TEST-ADDRESS@instapay" in test
-io.open('/downloads/meead/test.html', 'w', encoding='utf-8').write(test)
-print('wrote test.html', len(test), 'bytes')
-
 # admin page (same site, same config)
 adm = io.open('/downloads/meead/admin.tpl.html', encoding='utf-8').read()
 adm = adm.replace('__FB_CONFIG__', json.dumps(cfg, ensure_ascii=False, indent=2))
