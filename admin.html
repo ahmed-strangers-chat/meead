@@ -64,6 +64,7 @@
       <input id="l-pass" type="password" placeholder="كلمة السر" autocomplete="current-password">
       <button class="gold" style="margin-top:12px" id="l-btn" onclick="doLogin()">دخول</button>
       <div id="l-err" class="sub" style="color:var(--bad);margin-top:10px"></div>
+      <button onclick="forgotPass()" style="background:none;color:var(--mut);text-decoration:underline;font-size:13px;padding:10px 0 0;width:100%">نسيت كلمة السر؟</button>
     </div>
   </div>
 
@@ -186,6 +187,12 @@ async function doLogin() {
   }
 }
 function doLogout() { auth.signOut(); }
+async function forgotPass() {
+  const email = (document.getElementById("l-email").value || "").trim();
+  if (!email) return toast("اكتب إيميلك الأول");
+  try { await auth.sendPasswordResetEmail(email); toast("بعتنالك إيميل فيه لينك تغيير كلمة السر"); }
+  catch (e) { toast("مش قادر أبعت — " + String(e.code || e.message || "")); }
+}
 
 /* الصلاحية بتتقرر على السيرفر: لو الحساب مش صاحب الموقع، قراءة الطلبات بترجع مرفوضة */
 auth.onAuthStateChanged(async function (u) {
