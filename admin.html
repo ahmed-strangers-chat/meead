@@ -88,6 +88,7 @@
       <button id="t-pending" class="on" onclick="setTab('pending')">في الانتظار</button>
       <button id="t-code" onclick="setTab('code')">كود</button>
       <button id="t-active" onclick="setTab('active')">المفعّلين</button>
+      <button id="t-reports" onclick="setTab('reports')">البلاغات</button>
     </div>
 
     <div id="pane-pending">
@@ -107,6 +108,15 @@
 
     <div id="pane-active" class="hide">
       <div id="list-active"></div>
+    </div>
+
+    <div id="pane-reports" class="hide">
+      <div class="row" style="margin-top:12px">
+        <button class="sm" onclick="loadAll(true)">تحديث ↻</button>
+        <div class="sub" id="rep-count" style="text-align:left;margin:0"></div>
+      </div>
+      <div class="sub">بلاغات المستخدمين عن ملفات أو رسايل. محدش غيرك يقدر يقراها.</div>
+      <div id="list-reports"></div>
     </div>
   </div>
 
@@ -131,8 +141,9 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const PROFILES = db.collection('profiles');
 const ORDERS = db.collection('orders');
+const REPORTS = db.collection('reports');
 
-let STATE = { orders: [], profiles: [], byUid: {}, tab: 'pending' };
+let STATE = { orders: [], profiles: [], byUid: {}, reports: [], tab: 'pending' };
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -196,7 +207,7 @@ auth.onAuthStateChanged(async function (u) {
 /* ---------- data ---------- */
 async function loadAll(showToast) {
   try {
-    const [o, p] = await Promise.all([ORDERS.get(), PROFILES.get()]);
+    const [o, p, r] = await Promise.all([ORDERS.get(), PROFILES.get(), REPORTS.get()]);
     STATE.orders = [];
     o.forEach(function (d) { const v = d.data(); v.id = d.id; STATE.orders.push(v); });
     STATE.orders.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
@@ -205,6 +216,9 @@ async function loadAll(showToast) {
       const v = d.data(); v.uid = v.uid || d.id; v.id = d.id;
       STATE.profiles.push(v); STATE.byUid[v.uid] = v;
     });
+    STATE.reports = [];
+    r.forEach(function (d) { const v = d.data(); v.id = d.id; STATE.reports.push(v); });
+    STATE.reports.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
     render();
     if (showToast) toast('اتحدّث');
   } catch (e) {
@@ -214,7 +228,7 @@ async function loadAll(showToast) {
 
 function setTab(t) {
   STATE.tab = t;
-  ['pending', 'code', 'active'].forEach(function (x) {
+  ['pending', 'code', 'active', 'reports'].forEach(function (x) {
     $('t-' + x).classList.toggle('on', x === t);
     $('pane-' + x).classList.toggle('hide', x !== t);
   });
@@ -222,7 +236,7 @@ function setTab(t) {
 }
 
 function render() {
-  renderPending(); renderCode(); renderActive();
+  renderPending(); renderCode(); renderActive(); renderReports();
 }
 
 function planName(p) { return p === 'جولد' ? 'جولد 👑' : 'بلس ⚡'; }
@@ -283,6 +297,40 @@ function renderActive() {
       '<div class="meta">كود <b class="code">' + codeOf(p.uid) + '</b>' + (p.city ? ' · ' + esc(p.city) : '') + '</div>' +
     '</div>';
   }).join('');
+}
+
+function renderReports() {
+  const list = STATE.reports;
+  if ($('rep-count')) $('rep-count').textContent = list.length ? list.length + ' بلاغ' : '';
+  if (!list.length) {
+    $('list-reports').innerHTML = '<div class="empty">مفيش بلاغات. أي بلاغ جديد من المستخدمين هيظهر هنا.</div>';
+    return;
+  }
+  $('list-reports').innerHTML = list.map(function (r) {
+    const by = STATE.byUid[r.by] || {};
+    const tg = STATE.byUid[r.target] || {};
+    const kind = r.kind === 'message' ? 'رسالة' : 'ملف';
+    return '<div class="order">' +
+      '<div class="nm">' + esc(tg.name || 'حساب محذوف') + ' <span class="pill">' + esc(kind) + '</span></div>' +
+      '<div class="meta">بلّغ عنه: ' + esc(by.name || 'حساب محذوف') +
+        (r.reason ? ' · ' + esc(r.reason) : '') + ' · ' + ago(r.createdAt) + '</div>' +
+      (r.text ? '<div class="meta" style="background:var(--card2);border-radius:10px;padding:9px 11px;margin-top:8px;color:var(--txt)">«' + esc(r.text) + '»</div>' : '') +
+      '<div class="row" style="margin-top:10px">' +
+        '<button class="ok sm" onclick="closeReport(\'' + r.id + '\')">تم، امسح البلاغ</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+async function closeReport(id) {
+  if (!confirm('تم مراجعة البلاغ؟ هيتشال من القائمة.')) return;
+  try {
+    await REPORTS.doc(id).delete();
+    toast('اتشال');
+    loadAll(false);
+  } catch (e) {
+    toast('مش قادر — ' + String(e.code || e.message || ''));
+  }
 }
 
 /* ---------- actions ---------- */
