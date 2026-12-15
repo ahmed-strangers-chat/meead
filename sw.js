@@ -1,6 +1,6 @@
 /* ميعاد — service worker بسيط: يخلي الموقع قابل للتثبيت ويشتغل من الكاش لو النت قطع.
    صفحات التنقل دايمًا بتيجي من الشبكة الأول، فالتحديثات بتوصل عادي. */
-const CACHE = 'meead-v1';
+const CACHE = 'meead-v2';
 const SHELL = [
   '/meead/',
   '/meead/index.html',
