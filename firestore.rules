@@ -5,6 +5,8 @@ service cloud.firestore {
     function me(u) { return si() && request.auth.uid == u; }
     function admin() { return si() && request.auth.token.email == 'ahmed12126060@gmail.com'; }
     function md(m) { return get(/databases/$(database)/documents/matches/$(m)).data; }
+    function blk(a, b) { return exists(/databases/$(database)/documents/blocks/$(a + '_' + b)); }
+    function other(m, u) { return md(m).users[0] == u ? md(m).users[1] : md(m).users[0]; }
 
     match /profiles/{uid} {
       allow read: if si();
@@ -15,7 +17,9 @@ service cloud.firestore {
         && request.resource.data.age is number && request.resource.data.age >= 18 && request.resource.data.age <= 90
         && request.resource.data.interests is list && request.resource.data.interests.size() <= 5;
       allow update: if (me(uid) && request.resource.data.uid == uid
-          && request.resource.data.plan == resource.data.plan)
+          && request.resource.data.plan == resource.data.plan
+          && request.resource.data.age is number
+          && request.resource.data.age >= 18 && request.resource.data.age <= 90)
         || (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan'])
           && request.resource.data.plan in ['free', 'بلس', 'جولد']);
       allow delete: if me(uid) || admin();
@@ -31,7 +35,7 @@ service cloud.firestore {
         && request.resource.data.by == request.auth.uid
         && request.resource.data.target == resource.data.target
         && (request.resource.data.dir == 'like' || request.resource.data.dir == 'pass');
-      allow delete: if si() && resource.data.by == request.auth.uid;
+      allow delete: if si() && (resource.data.by == request.auth.uid || resource.data.target == request.auth.uid);
     }
 
     match /matches/{mid} {
@@ -49,10 +53,39 @@ service cloud.firestore {
         allow create: if si() && request.resource.data.sender == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
-          && request.auth.uid in md(mid).users;
+          && request.auth.uid in md(mid).users
+          && !blk(other(mid, request.auth.uid), request.auth.uid)
+          && !blk(request.auth.uid, other(mid, request.auth.uid));
         allow update: if false;
         allow delete: if si() && request.auth.uid in md(mid).users;
       }
+    }
+
+    // الحجب: كل واحد يقرا الحجب اللي هو عمله بس، ومحدش يقدر يعدّل حجب حد تاني
+    match /blocks/{bid} {
+      allow read: if si() && resource.data.by == request.auth.uid;
+      allow create: if si() && request.resource.data.by == request.auth.uid
+        && request.resource.data.target is string
+        && request.resource.data.target != request.auth.uid
+        && bid == request.resource.data.by + '_' + request.resource.data.target
+        && request.resource.data.keys().hasOnly(['by', 'target', 'createdAt']);
+      allow update: if false;
+      allow delete: if si() && resource.data.by == request.auth.uid;
+    }
+
+    // البلاغات: أي مستخدم يبعت بلاغ عن حد تاني، وصاحب الموقع بس اللي يقراها
+    match /reports/{rid} {
+      allow read: if admin();
+      allow create: if si() && request.resource.data.by == request.auth.uid
+        && request.resource.data.target is string
+        && request.resource.data.target != request.auth.uid
+        && request.resource.data.kind in ['profile', 'message']
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 200
+        && request.resource.data.keys().hasOnly(['by', 'target', 'kind', 'reason', 'matchId', 'text', 'createdAt'])
+        && (!('text' in request.resource.data) || (request.resource.data.text is string
+          && request.resource.data.text.size() <= 500));
+      allow update: if admin();
+      allow delete: if admin() || (si() && resource.data.by == request.auth.uid);
     }
 
     match /orders/{o} {
