@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0b14">
+<title>ميعاد — تعارف</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
+<style>
+:root{
+  --bg:#0d0a10; --bg2:#130e19; --card:#1a1422; --card2:#221a2c;
+  --txt:#f5eef7; --mut:#a08fae; --pk:#ff3d7f; --pk2:#ff7aa8;
+  --gold:#ffc857; --ok:#39d98a; --line:rgba(255,255,255,.08);
+  --grad:linear-gradient(135deg,#ff3d7f,#a63bff);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#0d0a10}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:radial-gradient(120% 70% at 50% 0%,#2a0f2c 0%,var(--bg) 55%) fixed;
+  color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;
+  overscroll-behavior-y:none;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font-family:inherit}
+.app{max-width:520px;margin:0 auto;min-height:100%;padding-bottom:86px;position:relative}
+.hide{display:none!important}
+
+/* ===== top bar ===== */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px 10px;backdrop-filter:blur(14px);background:rgba(13,10,16,.72);border-bottom:1px solid var(--line)}
+.logo{font-size:22px;font-weight:800;letter-spacing:.5px}
+.logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.badge{padding:5px 10px;border-radius:20px;font-size:11.5px;font-weight:700;border:1px solid var(--line)}
+.badge.prem{background:linear-gradient(135deg,rgba(255,200,87,.18),rgba(255,61,127,.18));color:var(--gold);border-color:rgba(255,200,87,.4)}
+
+/* ===== bottom nav ===== */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:40;max-width:520px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(15,11,20,.93);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:14px;color:var(--mut);font-size:10.5px;font-weight:600;position:relative}
+.nav button.on{color:var(--pk2);background:rgba(255,61,127,.09)}
+.nav .ic{font-size:19px;line-height:1}
+.dot{position:absolute;top:4px;left:calc(50% + 8px);width:7px;height:7px;border-radius:50%;background:var(--pk)}
+
+/* ===== generic ===== */
+.view{padding:16px;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.h1{font-size:23px;font-weight:800;margin:4px 0 6px}
+.sub{color:var(--mut);font-size:13.5px;line-height:1.7;margin:0 0 16px}
+.btn{display:block;width:100%;padding:15px;border-radius:16px;font-weight:800;font-size:15.5px;background:var(--grad);color:#fff;box-shadow:0 10px 26px -12px rgba(255,61,127,.9)}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.gold{background:linear-gradient(135deg,#ffc857,#ff8a3d);color:#2a1600}
+.row{display:flex;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+
+/* ===== landing ===== */
+.hero{padding:34px 20px 10px;text-align:center}
+.hero .big{font-size:38px;font-weight:900;line-height:1.15;margin:0 0 12px}
+.hero .big em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--mut);font-size:14px;line-height:1.8;margin:0 auto 22px;max-width:340px}
+.stats{display:flex;justify-content:center;gap:26px;margin:22px 0 6px}
+.stat b{display:block;font-size:19px}
+.stat span{font-size:11px;color:var(--mut)}
+.faces{display:flex;justify-content:center;margin:6px 0 20px}
+.face{width:52px;height:52px;border-radius:50%;border:2.5px solid var(--bg);margin-inline-start:-14px;display:grid;place-items:center;font-size:22px}
+.feat{display:grid;gap:10px;margin:18px 0}
+.feat div{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;font-size:13px;color:#e8dced;line-height:1.6}
+.feat i{font-style:normal;font-size:18px}
+
+/* ===== form ===== */
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:6px;font-weight:600}
+.field input,.field textarea,.field select{width:100%;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:14.5px;outline:none}
+.field input:focus,.field textarea:focus{border-color:rgba(255,61,127,.6)}
+.field textarea{resize:vertical;min-height:78px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:9px 13px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.chip.on{background:rgba(255,61,127,.16);border-color:var(--pk);color:#ffd7e6;font-weight:700}
+
+/* ===== swipe deck ===== */
+.deck{position:relative;height:min(62vh,470px);margin:4px 0 12px;perspective:1000px}
+.swipe{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:var(--card2);border:1px solid var(--line);
+  box-shadow:0 24px 50px -30px #000;will-change:transform;touch-action:none;display:flex;flex-direction:column}
+.swipe .ph{flex:1;position:relative;display:grid;place-items:center;font-size:86px}
+.swipe .ph .who{position:absolute;inset:auto 0 0 0;padding:26px 18px 16px;background:linear-gradient(transparent,rgba(8,5,12,.94) 62%)}
+.swipe .nm{font-size:23px;font-weight:800;display:flex;align-items:center;gap:8px}
+.swipe .nm small{font-size:15px;color:#e8d8ee;font-weight:500}
+.swipe .meta{color:#d6c6dd;font-size:12.5px;margin-top:4px}
+.swipe .bio{color:#c6b4cd;font-size:12.5px;line-height:1.6;margin-top:8px}
+.swipe .itc{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.swipe .itc span{font-size:10.5px;padding:5px 9px;border-radius:12px;background:rgba(255,255,255,.13);color:#fff}
+.stamp{position:absolute;top:22px;padding:7px 16px;border:3px solid;border-radius:12px;font-weight:900;font-size:19px;opacity:0;transition:opacity .12s}
+.stamp.like{inset-inline-start:20px;color:var(--ok);border-color:var(--ok);transform:rotate(-16deg)}
+.stamp.nope{inset-inline-end:20px;color:var(--pk);border-color:var(--pk);transform:rotate(16deg)}
+.acts{display:flex;justify-content:center;align-items:center;gap:16px;padding:4px 0 8px}
+.act{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 26px -18px #000;transition:transform .12s}
+.act:active{transform:scale(.9)}
+.act.no{color:var(--pk)}.act.yes{color:var(--ok);width:70px;height:70px;font-size:28px;background:linear-gradient(135deg,#2b1a33,#3a1f3f)}
+.act.star{color:var(--gold);width:50px;height:50px;font-size:19px}
+.empty{text-align:center;padding:48px 20px;color:var(--mut)}
+.empty .e{font-size:52px;margin-bottom:12px}
+
+/* ===== lists ===== */
+.plist{display:grid;gap:12px}
+.pitem{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px}
+.av{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:24px;flex:none}
+.pitem .t{flex:1;min-width:0}
+.pitem .t b{font-size:14.5px;display:block}
+.pitem .t span{font-size:11.5px;color:var(--mut);display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blurred{filter:blur(9px);user-select:none}
+.locked{position:relative}
+.locked .lockmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;border-radius:18px;background:rgba(13,10,16,.55);backdrop-filter:blur(2px)}
+.lockmsg b{display:block;font-size:14px;margin-bottom:4px}
+.lockmsg span{font-size:11.5px;color:var(--mut)}
+
+/* ===== chat ===== */
+.chatwrap{display:flex;flex-direction:column;height:calc(100vh - 62px);padding-bottom:0}
+.chathead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(19,14,25,.9);position:sticky;top:0;z-index:5}
+.back{font-size:22px;padding:4px 8px}
+.msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:78%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.55}
+.msg.me{align-self:flex-start;background:var(--grad);border-bottom-right-radius:6px}
+.msg.you{align-self:flex-end;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:6px}
+.saybar{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(15,11,20,.95)}
+.saybar input{flex:1;padding:13px 15px;border-radius:24px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:14px;outline:none}
+.saybar button{width:46px;height:46px;border-radius:50%;background:var(--grad);color:#fff;font-size:18px;display:grid;place-items:center;flex:none}
+
+/* ===== plans ===== */
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;position:relative}
+.plan.hot{border-color:rgba(255,200,87,.55);background:linear-gradient(160deg,rgba(255,200,87,.1),var(--card) 55%)}
+.plan .tag{position:absolute;top:-10px;inset-inline-start:16px;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:10px;background:var(--grad);color:#fff}
+.plan h3{margin:0 0 4px;font-size:17px}
+.plan .price{font-size:24px;font-weight:900;margin:6px 0 10px}
+.plan .price small{font-size:12px;color:var(--mut);font-weight:500}
+.plan ul{margin:0 0 12px;padding-inline-start:18px;color:#ddcfe3;font-size:12.8px;line-height:1.9}
+.plan .btn{padding:12px;font-size:14px}
+
+/* ===== modal / toast ===== */
+.sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
+.sheet .in{width:100%;max-width:520px;background:var(--bg2);border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));border-top:1px solid var(--line);animation:up .28s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.matchpop{text-align:center}
+.matchpop .hh{font-size:30px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.duo{display:flex;justify-content:center;gap:-10px;margin:16px 0}
+.duo .av{width:76px;height:76px;border-radius:50%;font-size:32px;border:3px solid var(--bg2)}
+.duo .av+.av{margin-inline-start:-16px}
+.toast{pointer-events:none;position:fixed;bottom:104px;left:50%;transform:translateX(-50%) translateY(20px);z-index:90;background:#2a1f33;border:1px solid var(--line);color:#fff;padding:12px 18px;border-radius:14px;font-size:13px;opacity:0;transition:.25s;max-width:88vw;text-align:center;box-shadow:0 16px 40px -20px #000}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.payrow{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px;font-size:13px}
+.payrow b{color:var(--pk2);font-family:ui-monospace,monospace;direction:ltr}
+.note{font-size:11.5px;color:var(--mut);line-height:1.7;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= LANDING ================= -->
+  <section id="v-landing" class="view">
+    <div class="hero">
+      <div class="big">لاقي <em>ميعادك</em> الليلة</div>
+      <p>اسحب يمين لو عجبك، شمال لو لأ. ولما الإعجاب يكون من الطرفين… المحادثة تبدأ على طول.</p>
+      <div class="faces">
+        <div class="face" style="background:linear-gradient(135deg,#ff8a3d,#ff3d7f)">👩</div>
+        <div class="face" style="background:linear-gradient(135deg,#a63bff,#ff3d7f)">🧕</div>
+        <div class="face" style="background:linear-gradient(135deg,#39d98a,#0f9b6c)">👨</div>
+        <div class="face" style="background:linear-gradient(135deg,#ffc857,#ff7a3d)">💃</div>
+        <div class="face" style="background:linear-gradient(135deg,#4dabff,#a63bff)">🧑</div>
+      </div>
+      <button class="btn" onclick="go('signup')">ابدأ مجانًا</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="openLogin()">عندك حساب؟ ادخل</button>
+      <div class="stats">
+        <div class="stat"><b>١٨+</b><span>للكبار بس</span></div>
+        <div class="stat"><b>شات</b><span>لحظي</span></div>
+        <div class="stat"><b>مجاني</b><span>١٠ إعجابات يوميًا</span></div>
+      </div>
+    </div>
+    <div class="feat">
+      <div><i>🎯</i><span>ترشيح على حسب مدينتك واهتماماتك — مش عشوائي.</span></div>
+      <div><i>💬</i><span>توافق فوري: أول ما الإعجاب يكون من الطرفين المحادثة بتفتح لوحدها.</span></div>
+      <div><i>🛡️</i><span>بياناتك على السيرفر: تقدر تفتح حسابك من أي موبايل أو كمبيوتر.</span></div>
+    </div>
+  </section>
+
+  <!-- ================= SIGNUP ================= -->
+  <section id="v-signup" class="view hide">
+    <div class="h1">اعمل ملفك في ٣٠ ثانية</div>
+    <p class="sub">البيانات دي بس اللي بتظهر للناس. تقدر تعدّلها في أي وقت.</p>
+    <div class="field"><label>الاسم</label><input id="f-name" placeholder="مثال: سارة" maxlength="24"></div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>السن</label><input id="f-age" type="number" inputmode="numeric" placeholder="24" min="18" max="80"></div>
+      <div class="field" style="flex:1"><label>المدينة</label>
+        <select id="f-city"><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>جدة</option><option>الرياض</option><option>دبي</option><option>الدوحة</option><option>عمّان</option><option>بيروت</option><option>الدار البيضاء</option><option>تونس</option><option>بغداد</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>أنا</label>
+        <select id="f-gender" onchange="syncSeek()"><option>ولد</option><option>بنت</option><option>مش مهم</option></select>
+      </div>
+      <div class="field" style="flex:1"><label>بيدور على</label>
+        <select id="f-seek"><option value="women">بنت</option><option value="men">ولد</option><option value="any">الكل</option></select>
+      </div>
+    </div>
+    <div class="field"><label>نبذة</label><input id="f-bio" placeholder="بحب القهوة والسفر…" maxlength="90"></div>
+    <div class="field"><label>اهتماماتك (اختار لحد ٥)</label>
+      <div class="chips" id="f-int"></div>
+    </div>
+    <div class="field"><label>صورة (اختياري)</label>
+      <input id="f-photo" type="file" accept="image/*" style="padding:11px;font-size:12.5px">
+      <div class="note">لو مرفعتش صورة، بنعملك أفاتار ملون بحرف اسمك — أسرع وأخف.</div>
+    </div>
+    <div class="field"><label>الإيميل (للدخول من أي جهاز)</label><input id="f-email" type="email" inputmode="email" dir="ltr" placeholder="you@mail.com" autocomplete="email"></div>
+    <div class="field"><label>كلمة السر</label><input id="f-pass" type="password" dir="ltr" placeholder="٨ حروف على الأقل" autocomplete="new-password"></div>
+    <button class="btn" id="btn-signup" onclick="saveSignup()">إنشاء الملف</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="openLogin()">عندك حساب؟ ادخل</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="go('landing')">رجوع</button>
+  </section>
+
+  <!-- ================= DISCOVER ================= -->
+  <section id="v-discover" class="view hide">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div>
+        <div class="h1" style="margin:0;font-size:20px">اكتشف</div>
+        <div class="sub" style="margin:2px 0 0" id="quota-line">—</div>
+        <div class="sub" style="margin:6px 0 0;font-size:11.5px;opacity:.9" id="deck-scope"></div>
+      </div>
+      <button class="badge" onclick="openPlans()">⚡ بلس</button>
+    </div>
+    <div class="deck" id="deck"></div>
+    <div class="acts">
+      <button class="act no" onclick="swipeBtn('no')">✕</button>
+      <button class="act star" onclick="openPlans()">★</button>
+      <button class="act yes" onclick="swipeBtn('yes')">♥</button>
+    </div>
+  </section>
+
+  <!-- ================= LIKES ================= -->
+  <section id="v-likes" class="view hide">
+    <div class="h1">من أعجب بك</div>
+    <p class="sub" id="likes-sub">—</p>
+    <div id="likes-list" class="plist"></div>
+  </section>
+
+  <!-- ================= CHATS ================= -->
+  <section id="v-chats" class="view hide">
+    <div class="h1">المحادثات</div>
+    <p class="sub">التوافقات بس اللي بتفتح شات.</p>
+    <div id="chats-list" class="plist"></div>
+  </section>
+
+  <!-- ================= CHAT ================= -->
+  <section id="v-chat" class="hide">
+    <div class="chatwrap">
+      <div class="chathead">
+        <button class="back" onclick="go('chats')">›</button>
+        <div class="av" id="chat-av" style="width:42px;height:42px;font-size:19px">🙂</div>
+        <div><b id="chat-name" style="font-size:14.5px">—</b><div id="chat-meta" style="font-size:11px;color:var(--mut)">—</div></div>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="saybar">
+        <input id="say" placeholder="اكتب رسالة…" onkeydown="if(event.key==='Enter')sendMsg()">
+        <button onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ACCOUNT ================= -->
+  <section id="v-account" class="view hide">
+    <div class="h1">حسابي</div>
+    <div class="plist" style="margin-bottom:14px">
+      <div class="pitem">
+        <div class="av" id="me-av" style="background:linear-gradient(135deg,#ff3d7f,#a63bff)">🙂</div>
+        <div class="t"><b id="me-name">—</b><span id="me-meta">—</span></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:9px"><span>حالة الحساب</span><b id="me-plan">مجاني</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:9px"><span>إعجابات النهاردة</span><b id="me-quota">—</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13.5px"><span>التوافقات</span><b id="me-matches">0</b></div>
+    </div>
+    <button class="btn gold" onclick="openPlans()">⚡ ترقية لبلس / جولد</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="openEdit()">تعديل الملف</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="shareSite()">شارك الموقع 📤</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="openPlans(true)">طرق الدفع</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="logout()">تسجيل خروج</button>
+    <button class="btn ghost" style="margin-top:10px;color:#ff8aa8" onclick="resetAll()">حذف ملفي خالص</button>
+    <p class="note">بياناتك محفوظة على السيرفر — تقدر تفتح حسابك من أي موبايل أو كمبيوتر بنفس الإيميل وكلمة السر.</p>
+  </section>
+
+</div>
+
+<!-- nav -->
+<nav class="nav" id="nav">
+  <button data-v="discover" onclick="go('discover')"><span class="ic">🔥</span>اكتشف</button>
+  <button data-v="likes" onclick="go('likes')"><span class="ic">💗</span>إعجابات<span class="dot hide" id="likes-dot"></span></button>
+  <button data-v="chats" onclick="go('chats')"><span class="ic">💬</span>محادثات</button>
+  <button data-v="account" onclick="go('account')"><span class="ic">👤</span>حسابي</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div id="sheet-root"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+/* ============================================================
+   ميعاد — نسخة Firebase: بيانات حقيقية وقواعد أمان على السيرفر
+   ============================================================ */
+
+const CONFIG = {
+  freeLikesPerDay: 10,
+  plans: {
+    plus: { name: 'بلس',  price: '٩٩',  cur: 'ج.م' },
+    gold: { name: 'جولد', price: '١٩٩', cur: 'ج.م' }
+  },
+  // ↓↓↓ الدفع: إنستاباي بس — عنوان بس، من غير أي رقم تليفون. بدّل العنوان وخلي payReady: true ↓↓↓
+  payReady: true,
+  pay: { instapay: 'TEST-ADDRESS@instapay' }
+};
+
+const FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyCWhfg2yN3YwVN6kzx2IfLjRp79neOHzyc",
+  "authDomain": "meead-e5672.firebaseapp.com",
+  "projectId": "meead-e5672",
+  "storageBucket": "meead-e5672.firebasestorage.app",
+  "messagingSenderId": "459700344147",
+  "appId": "1:459700344147:web:38f8075953c695f2523da6"
+};
+
+const INTS = ['قهوة','سفر','سينما','جيم','موسيقى','قراية','طبخ','حيوانات','تصوير','فن','ألعاب','شعر','رقص','يوجا','بحر','سهر','رياضة','تكنولوجيا','موضة','قهوة مختصة'];
+const GRADS = [
+  ['#ff8a3d','#ff3d7f'], ['#4dabff','#a63bff'], ['#39d98a','#0f9b6c'],
+  ['#ffc857','#ff7a3d'], ['#ff3d7f','#a63bff'], ['#00c2ff','#4dabff'],
+  ['#a63bff','#4dabff'], ['#ff7aa8','#ff3d7f']
+];
+
+/* المدن: الاسم، البلد، وخط الطول والعرض — للترشيح بالقرب */
+const CITIES = [
+  ['القاهرة', 'مصر', 30.04, 31.24],
+  ['الجيزة', 'مصر', 30.01, 31.21],
+  ['الإسكندرية', 'مصر', 31.20, 29.92],
+  ['جدة', 'السعودية', 21.49, 39.19],
+  ['الرياض', 'السعودية', 24.71, 46.68],
+  ['دبي', 'الإمارات', 25.20, 55.27],
+  ['الدوحة', 'قطر', 25.29, 51.53],
+  ['عمّان', 'الأردن', 31.95, 35.93],
+  ['بيروت', 'لبنان', 33.89, 35.50],
+  ['الدار البيضاء', 'المغرب', 33.57, -7.59],
+  ['تونس', 'تونس', 36.81, 10.18],
+  ['بغداد', 'العراق', 33.31, 44.36]
+];
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const PROFILES = db.collection('profiles');
+const SWIPES = db.collection('swipes');
+const MATCHES = db.collection('matches');
+const ORDERS = db.collection('orders');
+
+let ME = null;
+let PROFILE = null;
+let signingUp = false;
+let appReady = false;
+let CACHE = {
+  profiles: [], byUser: {}, swiped: new Set(), likeCount: 0, scope: '',
+  matches: [], lastMsg: {}, likesYou: [], chat: null, msgs: [], timer: null, pending: null
+};
+
+/* ---------------- errors ---------------- */
+function friendly(e) {
+  const m = (e && (e.code || e.message)) ? String(e.code || e.message) : '';
+  if (/already-in-use/i.test(m)) return 'الإيميل ده مسجّل قبل كده — ادخل بحسابك';
+  if (/weak-password/i.test(m)) return 'كلمة السر ٨ حروف على الأقل';
+  if (/invalid-email/i.test(m)) return 'اتأكد من الإيميل';
+  if (/wrong-password|invalid-credential|user-not-found|invalid-login/i.test(m)) return 'الإيميل أو كلمة السر غلط';
+  if (/too-many-requests/i.test(m)) return 'محاولات كتير — جرّب بعد شوية';
+  if (/network|unavailable|deadline|timeout|Failed to fetch/i.test(m)) return 'النت قطع — جرّب تاني';
+  if (/permission-denied/i.test(m)) return 'مش مسموح بالعملية دي';
+  return 'حصلت مشكلة، جرّب تاني';
+}
+
+/* ---------------- session ---------------- */
+function clearSession() {
+  ME = null; PROFILE = null; appReady = false;
+  CACHE = { profiles: [], byUser: {}, swiped: new Set(), likeCount: 0, scope: '', matches: [], lastMsg: {}, likesYou: [], chat: null, msgs: [], timer: null };
+}
+function logout() {
+  stopPoll();
+  clearSession();
+  auth.signOut().catch(function () {});
+  go('landing');
+  toast('خرجت من حسابك');
+}
+
+/* ---------------- helpers ---------------- */
+function val(id) { const e = document.getElementById(id); return e ? e.value : ''; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+function dparse(s) { return new Date(String(s || '').replace(' ', 'T')); }
+function dayStart() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function timeStr(s) { const d = (typeof s === 'number') ? new Date(s) : dparse(s); if (isNaN(d)) return ''; return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function grad(id) { let h = 0; const s = String(id == null ? '' : id); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return GRADS[h % GRADS.length]; }
+function isPremium() { return !!(PROFILE && PROFILE.plan && PROFILE.plan !== 'free'); }
+function quotaLeft() { return isPremium() ? 9999 : Math.max(0, CONFIG.freeLikesPerDay - CACHE.likeCount); }
+function cardOf(p) {
+  const nm = p.name || '?';
+  const id = p.uid || p.id || nm;
+  return {
+    id: id, uid: id, n: nm, a: p.age, c: p.city || '—', g: p.gender || '',
+    bio: p.bio || '', ints: Array.isArray(p.interests) ? p.interests : [],
+    photo: p.photo || '', gr: grad(id), e: (nm.trim()[0] || '🙂')
+  };
+}
+function avatarHtml(p) {
+  if (p.photo) return 'background-image:url("' + p.photo + '");background-size:cover;background-position:center';
+  return 'background:linear-gradient(135deg,' + p.gr[0] + ',' + p.gr[1] + ')';
+}
+/* يصغّر الصورة ويحولها data URL صغيرة عشان تتحفظ في الملف */
+function shrink(file) {
+  return new Promise(function (res, rej) {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = function () {
+      try {
+        const max = 320;
+        let w = img.width, h = img.height;
+        if (w >= h && w > max) { h = Math.round(h * max / w); w = max; }
+        else if (h > w && h > max) { w = Math.round(w * max / h); h = max; }
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL('image/jpeg', 0.62));
+      } catch (e) { URL.revokeObjectURL(url); rej(e); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('image')); };
+    img.src = url;
+  });
+}
+
+/* ---------------- المدن والترشيح ---------------- */
+function cityInfo(name) { for (let i = 0; i < CITIES.length; i++) { if (CITIES[i][0] === name) return CITIES[i]; } return null; }
+function countryOf(name) { const c = cityInfo(name); return c ? c[1] : ''; }
+function distKm(a, b) {
+  const A = cityInfo(a), B = cityInfo(b);
+  if (!A || !B) return 99999;
+  const R = 6371;
+  const dLat = (B[2] - A[2]) * Math.PI / 180, dLon = (B[3] - A[3]) * Math.PI / 180;
+  const la1 = A[2] * Math.PI / 180, la2 = B[2] * Math.PI / 180;
+  const h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)));
+}
+function defaultSeek(gender) { return gender === 'ولد' ? 'women' : (gender === 'بنت' ? 'men' : 'any'); }
+function seekOf(p) { return (p && p.seeking) ? p.seeking : defaultSeek(p && p.gender); }
+function syncSeek() {
+  const g = val('f-gender');
+  const s = document.getElementById('f-seek');
+  if (s) s.value = defaultSeek(g);
+}
+/* كل واحد يشوف الناس اللي تناسبه، والناس اللي هو يناسبهم */
+function wants(me, other) {
+  const mySeek = seekOf(me), theirSeek = seekOf(other);
+  const og = (other && other.gender) || '', mg = (me && me.gender) || '';
+  if (mySeek === 'men' && og !== 'ولد') return false;
+  if (mySeek === 'women' && og !== 'بنت') return false;
+  if (theirSeek === 'men' && mg !== 'ولد') return false;
+  if (theirSeek === 'women' && mg !== 'بنت') return false;
+  return true;
+}
+function genderOpts(cur) { return ['ولد', 'بنت', 'مش مهم'].map(function (g) { return '<option' + (g === cur ? ' selected' : '') + '>' + g + '</option>'; }).join(''); }
+function seekOpts(cur) { return [['men', 'ولد'], ['women', 'بنت'], ['any', 'الكل']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); }
+
+/* ---------------- routing ---------------- */
+const VIEWS = ['landing', 'signup', 'discover', 'likes', 'chats', 'chat', 'account'];
+let current = 'landing';
+function go(v) {
+  current = v;
+  VIEWS.forEach(function (x) { document.getElementById('v-' + x).classList.toggle('hide', x !== v); });
+  const navV = (v === 'chat') ? 'chats' : v;
+  document.getElementById('nav').classList.toggle('hide', ['landing', 'signup'].indexOf(v) >= 0);
+  document.querySelectorAll('.nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === navV); });
+  window.scrollTo(0, 0);
+  if (v !== 'chat') stopPoll();
+  if (v === 'discover') { renderDeck(); loadDeck().catch(function () {}); }
+  if (v === 'likes') loadLikesYou().catch(function () {});
+  if (v === 'chats') loadMatches().catch(function () {});
+  if (v === 'account') renderAccount();
+}
+
+/* ---------------- auth ---------------- */
+let picked = [];
+function renderInts() {
+  const box = document.getElementById('f-int');
+  if (!box) return;
+  box.innerHTML = INTS.map(function (i) { return '<button type="button" class="chip ' + (picked.indexOf(i) >= 0 ? 'on' : '') + '" onclick="toggleInt(\'' + i + '\')">' + i + '</button>'; }).join('');
+}
+function toggleInt(i) {
+  if (picked.indexOf(i) >= 0) picked = picked.filter(function (x) { return x !== i; });
+  else { if (picked.length >= 5) return toast('٥ اهتمامات كفاية 🙂'); picked.push(i); }
+  renderInts();
+  refreshEInt();
+}
+
+async function saveSignup() {
+  const n = val('f-name').trim();
+  const a = parseInt(val('f-age'), 10);
+  const c = val('f-city');
+  const g = val('f-gender');
+  const sk = val('f-seek') || defaultSeek(g);
+  const b = val('f-bio').trim();
+  const email = val('f-email').trim().toLowerCase();
+  const pass = val('f-pass');
+  if (n.length < 2) return toast('اكتب اسمك الأول');
+  if (!a || a < 18) return toast('لازم السن ١٨ أو أكبر');
+  if (a > 90) return toast('اتأكد من السن');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('اكتب إيميل صح');
+  if (pass.length < 8) return toast('كلمة السر ٨ حروف على الأقل');
+  const fileEl = document.getElementById('f-photo');
+  const file = (fileEl && fileEl.files && fileEl.files[0]) ? fileEl.files[0] : null;
+  if (file && file.size > 3 * 1024 * 1024) return toast('الصورة كبيرة — اختار أصغر من ٣ ميجا');
+
+  const btn = document.getElementById('btn-signup');
+  if (btn) { btn.disabled = true; btn.textContent = 'بيتم إنشاء الملف…'; }
+  signingUp = true;
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    ME = cred.user;
+    let photo = '';
+    if (file) { try { photo = await shrink(file); } catch (e) { photo = ''; } }
+    const doc = {
+      uid: ME.uid, name: n, age: a, gender: g, city: c, country: countryOf(c), seeking: sk, bio: b,
+      interests: picked.slice(), photo: photo, plan: 'free', active: true,
+      createdAt: Date.now(), lastSeen: Date.now()
+    };
+    await PROFILES.doc(ME.uid).set(doc);
+    PROFILE = doc;
+    toast('ملفك جاهز 🎉');
+    await startApp();
+  } catch (e) {
+    toast(friendly(e));
+  } finally {
+    signingUp = false;
+    if (btn) { btn.disabled = false; btn.textContent = 'إنشاء الملف'; }
+  }
+}
+
+function openLogin() {
+  sheet('<div style="max-height:80vh;overflow:auto">' +
+    '<div class="h1" style="margin-top:0;font-size:20px">ادخل لحسابك</div>' +
+    '<p class="sub">نفس الإيميل وكلمة السر اللي سجلت بيهم.</p>' +
+    '<div class="field"><label>الإيميل</label><input id="l-email" type="email" dir="ltr" placeholder="you@mail.com" autocomplete="email"></div>' +
+    '<div class="field"><label>كلمة السر</label><input id="l-pass" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()"></div>' +
+    '<button class="btn" id="btn-login" onclick="doLogin()">دخول</button>' +
+    '<button class="btn ghost" style="margin-top:9px" onclick="closeSheet()">إلغاء</button>' +
+  '</div>');
+}
+
+async function doLogin() {
+  const email = val('l-email').trim().toLowerCase();
+  const pass = val('l-pass');
+  if (!email || !pass) return toast('اكتب الإيميل وكلمة السر');
+  const btn = document.getElementById('btn-login');
+  if (btn) { btn.disabled = true; btn.textContent = 'بيتم الدخول…'; }
+  try {
+    const cred = await auth.signInWithEmailAndPassword(email, pass);
+    ME = cred.user;
+    const ok = await loadProfile();
+    if (!ok) { closeSheet(); toast('الحساب ده مالوش ملف — كمّل بياناتك'); go('signup'); return; }
+    closeSheet();
+    toast('أهلًا بيك تاني 👋');
+    await startApp();
+  } catch (e) {
+    toast(e && /wrong-password|invalid-credential|user-not-found/.test(String(e.code || '')) ? 'الإيميل أو كلمة السر غلط' : friendly(e));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'دخول'; }
+  }
+}
+
+async function loadProfile() {
+  const snap = await PROFILES.doc(ME.uid).get();
+  PROFILE = snap.exists ? snap.data() : null;
+  if (PROFILE) PROFILE.uid = PROFILE.uid || ME.uid;
+  return !!PROFILE;
+}
+
+async function startApp() {
+  appReady = true;
+  go('discover');
+  try { await loadDeck(); } catch (e) { toast(friendly(e)); }
+  loadOrder().then(function () { if (current === 'account') renderAccount(); }).catch(function () {});
+  loadMatches().catch(function () {});
+  loadLikesYou().catch(function () {});
+}
+
+/* ---------------- deck ---------------- */
+async function loadDeck() {
+  const sw = await SWIPES.where('by', '==', ME.uid).get();
+  CACHE.swiped = new Set();
+  let likes = 0;
+  const start = dayStart();
+  sw.forEach(function (d) {
+    const s = d.data();
+    CACHE.swiped.add(s.target);
+    if (s.dir === 'like' && (s.createdAt || 0) >= start) likes++;
+  });
+  CACHE.likeCount = likes;
+
+  const me = PROFILE || {};
+  const myCity = me.city || '';
+  const myCountry = me.country || countryOf(myCity);
+  const seen = {};
+  const buckets = { city: [], country: [], world: [] };
+
+  function take(p) {
+    p.uid = p.uid || p.id;
+    if (!p.uid || p.uid === ME.uid) return;
+    if (p.active === false) return;
+    if (seen[p.uid]) return;
+    if (!wants(me, p)) return;
+    seen[p.uid] = 1;
+    if (myCity && p.city === myCity) buckets.city.push(p);
+    else if (myCountry && ((p.country || countryOf(p.city)) === myCountry)) buckets.country.push(p);
+    else buckets.world.push(p);
+  }
+
+  if (myCity) {
+    const r1 = await PROFILES.where('city', '==', myCity).limit(40).get();
+    r1.forEach(function (d) { const p = d.data(); p.uid = p.uid || d.id; take(p); });
+  }
+  if (buckets.city.length < 12) {
+    const r2 = await PROFILES.limit(40).get();
+    r2.forEach(function (d) { const p = d.data(); p.uid = p.uid || d.id; take(p); });
+  }
+
+  buckets.city.sort(function (x, y) { return (y.createdAt || 0) - (x.createdAt || 0); });
+  buckets.country.sort(function (x, y) { return distKm(myCity, x.city) - distKm(myCity, y.city); });
+  buckets.world.sort(function (x, y) { return distKm(myCity, x.city) - distKm(myCity, y.city); });
+
+  CACHE.profiles = buckets.city.concat(buckets.country, buckets.world);
+  if (buckets.city.length) CACHE.scope = 'ناس في ' + myCity + ' الأول';
+  else if (buckets.country.length) CACHE.scope = 'مفيش حد في ' + myCity + ' لسه — أقرب الناس ليك في ' + myCountry;
+  else if (buckets.world.length) CACHE.scope = 'مفيش حد قريب منك لسه — دي ملفات من مدن تانية';
+  else CACHE.scope = '';
+  renderDeck();
+}
+
+function deckList() {
+  return CACHE.profiles.filter(function (p) { return !CACHE.swiped.has(p.uid); }).map(cardOf);
+}
+
+function renderDeck() {
+  const d = document.getElementById('deck');
+  const list = deckList();
+  const q = document.getElementById('quota-line');
+  if (q) q.textContent = isPremium() ? 'إعجابات غير محدودة ⚡' : 'متبقّي ' + quotaLeft() + ' إعجاب النهاردة';
+  const sc = document.getElementById('deck-scope');
+  if (sc) sc.textContent = list.length ? (CACHE.scope || '') : '';
+
+  if (!list.length) {
+    d.innerHTML = '<div class="empty"><div class="e">💫</div><b>مفيش ملفات جديدة دلوقتي</b>' +
+      '<div style="margin-top:8px;font-size:11px;line-height:1.8">الموقع بقى بمستخدمين حقيقيين — كل ما حد يسجّل هيظهر هنا.' +
+      ' ابعت الرابط لأصحابك وابدأوا.</div>' +
+      '<button class="btn" style="margin-top:16px" onclick="shareSite()">شارك الموقع 📤</button>' +
+      '<button class="btn ghost" style="margin-top:9px" onclick="loadDeck().then(renderDeck)">تحديث الترشيحات</button></div>';
+    return;
+  }
+  const top = list[0], next = list[1], third = list[2];
+  d.innerHTML =
+    (third ? cardHtml(third, 'scale(.9) translateY(14px)', '0.28') : '') +
+    (next ? cardHtml(next, 'scale(.95) translateY(7px)', '0.5') : '') +
+    cardHtml(top, '', '1', true);
+  bindSwipe(d.querySelector('.swipe.is-top'));
+}
+
+function cardHtml(p, tf, op, top) {
+  return '<div class="swipe ' + (top ? 'is-top' : '') + '" data-id="' + p.id + '" style="transform:' + (tf || 'none') + ';opacity:' + (op || 1) + '">' +
+    '<div class="ph" style="' + avatarHtml(p) + '">' + (p.photo ? '' : p.e) +
+      '<div class="stamp like" id="st-l-' + p.id + '">إعجاب</div>' +
+      '<div class="stamp nope" id="st-n-' + p.id + '">تخطي</div>' +
+      '<div class="who">' +
+        '<div class="nm">' + esc(p.n) + ' <small>' + p.a + '</small></div>' +
+        '<div class="meta">📍 ' + esc(p.c) + (p.g ? ' · ' + esc(p.g) : '') + '</div>' +
+        '<div class="bio">' + esc(p.bio) + '</div>' +
+        '<div class="itc">' + p.ints.slice(0, 4).map(function (i) { return '<span>' + esc(i) + '</span>'; }).join('') + '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function bindSwipe(el) {
+  if (!el) return;
+  let sx = 0, sy = 0, dx = 0, dragging = false;
+  const id = el.dataset.id;
+  const like = document.getElementById('st-l-' + id), nope = document.getElementById('st-n-' + id);
+  const down = function (e) { dragging = true; const t = e.touches ? e.touches[0] : e; sx = t.clientX; sy = t.clientY; el.style.transition = 'none'; };
+  const move = function (e) {
+    if (!dragging) return;
+    const t = e.touches ? e.touches[0] : e; dx = t.clientX - sx; const dy = t.clientY - sy;
+    el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + dx / 18 + 'deg)';
+    if (like) like.style.opacity = dx > 28 ? Math.min(1, (dx - 28) / 70) : 0;
+    if (nope) nope.style.opacity = dx < -28 ? Math.min(1, (-dx - 28) / 70) : 0;
+    if (e.cancelable && Math.abs(dx) > 8) e.preventDefault();
+  };
+  const up = function () {
+    if (!dragging) return; dragging = false;
+    el.style.transition = 'transform .28s ease, opacity .28s ease';
+    if (dx > 95) return fly(el, 'yes');
+    if (dx < -95) return fly(el, 'no');
+    el.style.transform = 'none'; dx = 0;
+    if (like) like.style.opacity = 0;
+    if (nope) nope.style.opacity = 0;
+  };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('pointerleave', up);
+}
+
+function swipeBtn(kind) {
+  const el = document.querySelector('.swipe.is-top');
+  if (!el) return;
+  if (kind === 'yes' && quotaLeft() <= 0) return paywall();
+  el.style.transition = 'transform .3s ease, opacity .3s ease';
+  fly(el, kind);
+}
+
+function fly(el, kind) {
+  const dir = kind === 'yes' ? 1 : -1;
+  el.style.transform = 'translate(' + (dir * 460) + 'px,40px) rotate(' + (dir * 22) + 'deg)';
+  el.style.opacity = '0.15';
+  const id = el.dataset.id;
+  setTimeout(function () { resolve(id, kind); }, 200);
+}
+
+async function resolve(id, kind) {
+  const p = CACHE.profiles.find(function (x) { return x.uid === id; });
+  if (!p) return;
+  if (CACHE.swiped.has(p.uid)) { renderDeck(); return; }
+  if (kind === 'yes' && quotaLeft() <= 0) return paywall();
+  CACHE.swiped.add(p.uid);
+  if (kind === 'yes') CACHE.likeCount++;
+  renderDeck();
+  try {
+    await SWIPES.doc(ME.uid + '_' + p.uid).set({ by: ME.uid, target: p.uid, dir: kind === 'yes' ? 'like' : 'pass', createdAt: Date.now() });
+    if (kind === 'yes') {
+      const back = await SWIPES.doc(p.uid + '_' + ME.uid).get();
+      if (back.exists && back.data().dir === 'like') {
+        const a = ME.uid < p.uid ? ME.uid : p.uid;
+        const b = ME.uid < p.uid ? p.uid : ME.uid;
+        const mid = a + '_' + b;
+        await MATCHES.doc(mid).set({ a: a, b: b, users: [a, b], createdAt: Date.now() });
+        matchPop(cardOf(p), mid);
+        loadMatches().catch(function () {});
+      }
+    }
+  } catch (e) {
+    toast(friendly(e));
+  }
+}
+
+function matchPop(p, matchId) {
+  const me = PROFILE ? cardOf(PROFILE) : { n: 'أنت', photo: '', gr: ['#ff3d7f', '#a63bff'], e: '🙂' };
+  sheet('<div class="matchpop">' +
+    '<div class="hh">توافق! 🎉</div>' +
+    '<div style="color:var(--mut);font-size:13px">' + esc(me.n) + ' و ' + esc(p.n) + ' عجبكم بعض</div>' +
+    '<div class="duo">' +
+      '<div class="av" style="' + avatarHtml(me) + '">' + (me.photo ? '' : me.e) + '</div>' +
+      '<div class="av" style="' + avatarHtml(p) + '">' + (p.photo ? '' : p.e) + '</div>' +
+    '</div>' +
+    '<button class="btn" onclick="closeSheet();openChat(\'' + matchId + '\')">ابعت رسالة دلوقتي</button>' +
+    '<button class="btn ghost" style="margin-top:9px" onclick="closeSheet();renderDeck()">كمّل سحب</button>' +
+  '</div>');
+}
+
+/* ---------------- likes you ---------------- */
+async function loadAllProfiles(uids) {
+  CACHE.byUser = {};
+  const uniq = Array.from(new Set(uids || []));
+  const docs = await Promise.all(uniq.map(function (u) { return PROFILES.doc(u).get(); }));
+  docs.forEach(function (d) {
+    if (d.exists) { const p = d.data(); p.uid = p.uid || d.id; CACHE.byUser[p.uid] = p; }
+  });
+}
+
+async function loadLikesYou() {
+  const snap = await SWIPES.where('target', '==', ME.uid).get();
+  const uids = [];
+  snap.forEach(function (d) { const s = d.data(); if (s.dir === 'like') uids.push(s.by); });
+  await loadAllProfiles(uids);
+  const matched = new Set(CACHE.matches.map(function (m) { return m.other; }));
+  CACHE.likesYou = uids.map(function (u) { return CACHE.byUser[u]; }).filter(Boolean).filter(function (p) { return !matched.has(p.uid); }).map(cardOf);
+  renderLikes();
+}
+
+function renderLikes() {
+  const box = document.getElementById('likes-list');
+  const sub = document.getElementById('likes-sub');
+  const unlocked = isPremium();
+  const list = CACHE.likesYou;
+  sub.textContent = unlocked
+    ? 'دول أشخاص عجبوا بملفك — اضغط على أي حد وابدأ.'
+    : (list.length ? list.length + ' شخص عجبوا بملفك. افتح الإعجابات ببلس عشان تشوفهم وتكلّمهم.' : 'لما حد يعجب بملفك هيظهر هنا.');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty"><div class="e">💗</div>لسه مفيش إعجابات جديدة<br><span style="font-size:11px">كمّل سحب، الفرص بتيجي مع الوقت</span></div>';
+    return;
+  }
+  box.innerHTML = list.map(function (p) {
+    return '<div class="pitem locked">' +
+      '<div class="av" style="' + avatarHtml(p) + '">' + (p.photo ? '' : p.e) + '</div>' +
+      '<div class="t ' + (unlocked ? '' : 'blurred') + '">' +
+        '<b>' + esc(p.n) + ' · ' + p.a + '</b>' +
+        '<span>📍 ' + esc(p.c) + ' — ' + esc((p.bio || '').slice(0, 34)) + '…</span>' +
+      '</div>' +
+      (unlocked
+        ? '<button class="act yes" style="width:44px;height:44px;font-size:17px" onclick="likeBack(\'' + p.id + '\')">♥</button>'
+        : '<span style="color:var(--gold);font-size:18px">🔒</span>') +
+      (unlocked ? '' : '<div class="lockmsg" onclick="openPlans()"><div><b>مقفول 🔒</b><span>افتحه ببلس وشوف مين عجب بيك</span></div></div>') +
+    '</div>';
+  }).join('');
+}
+
+async function likeBack(uid) {
+  const p = CACHE.likesYou.find(function (x) { return x.uid === uid; });
+  if (!p) return;
+  try {
+    await SWIPES.doc(ME.uid + '_' + uid).set({ by: ME.uid, target: uid, dir: 'like', createdAt: Date.now() });
+    const a = ME.uid < uid ? ME.uid : uid;
+    const b = ME.uid < uid ? uid : ME.uid;
+    const mid = a + '_' + b;
+    await MATCHES.doc(mid).set({ a: a, b: b, users: [a, b], createdAt: Date.now() });
+    toast('تم ✅');
+    await loadMatches();
+    openChat(mid);
+  } catch (e) { toast(friendly(e)); }
+}
+
+/* ---------------- matches + chat ---------------- */
+async function loadMatches() {
+  const snap = await MATCHES.where('users', 'array-contains', ME.uid).limit(50).get();
+  const rows = [];
+  snap.forEach(function (d) { const m = d.data(); m.id = d.id; rows.push(m); });
+  rows.sort(function (x, y) { return (y.createdAt || 0) - (x.createdAt || 0); });
+  await loadAllProfiles(rows.map(function (m) { return m.a === ME.uid ? m.b : m.a; }));
+  CACHE.matches = rows.map(function (m) {
+    const other = m.a === ME.uid ? m.b : m.a;
+    return { id: m.id, other: other, created: m.createdAt, p: CACHE.byUser[other] || null };
+  }).filter(function (m) { return m.p; });
+
+  CACHE.lastMsg = {};
+  await Promise.all(CACHE.matches.map(async function (m) {
+    try {
+      const q = await MATCHES.doc(m.id).collection('items').orderBy('createdAt', 'desc').limit(1).get();
+      q.forEach(function (d) { CACHE.lastMsg[m.id] = d.data(); });
+    } catch (e) {}
+  }));
+  renderChats();
+}
+
+function renderChats() {
+  const box = document.getElementById('chats-list');
+  if (!CACHE.matches.length) {
+    box.innerHTML = '<div class="empty"><div class="e">💬</div>مفيش محادثات لسه<br><span style="font-size:11px">أول توافق بيفتح الشات لوحده</span></div>';
+    return;
+  }
+  box.innerHTML = CACHE.matches.map(function (m) {
+    const p = cardOf(m.p);
+    const last = CACHE.lastMsg[m.id];
+    const mine = last && last.sender === ME.uid;
+    return '<div class="pitem" onclick="openChat(\'' + m.id + '\')">' +
+      '<div class="av" style="' + avatarHtml(p) + '">' + (p.photo ? '' : p.e) + '</div>' +
+      '<div class="t"><b>' + esc(p.n) + '</b><span>' + (last ? (mine ? 'أنت: ' : '') + esc(last.text) : 'ابدأ الكلام…') + '</span></div>' +
+      '<span style="color:var(--mut);font-size:11px">' + (last ? timeStr(last.createdAt) : '') + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+let chatId = null;
+async function openChat(matchId) {
+  let m = CACHE.matches.find(function (x) { return x.id === matchId; });
+  if (!m) { await loadMatches(); m = CACHE.matches.find(function (x) { return x.id === matchId; }); }
+  if (!m) return toast('التوافق مش موجود');
+  CACHE.chat = m; chatId = matchId;
+  const p = cardOf(m.p);
+  const av = document.getElementById('chat-av');
+  av.style.cssText = 'width:42px;height:42px;font-size:19px;' + avatarHtml(p);
+  av.textContent = p.photo ? '' : p.e;
+  document.getElementById('chat-name').textContent = p.n;
+  document.getElementById('chat-meta').textContent = p.c + (p.a ? ' · ' + p.a : '');
+  go('chat');
+  await loadMsgs();
+  startPoll();
+}
+
+async function loadMsgs() {
+  if (!CACHE.chat) return;
+  const r = await MATCHES.doc(CACHE.chat.id).collection('items').orderBy('createdAt', 'asc').limit(100).get();
+  CACHE.msgs = [];
+  r.forEach(function (d) { CACHE.msgs.push(d.data()); });
+  renderMsgs();
+}
+
+function renderMsgs() {
+  const box = document.getElementById('msgs');
+  box.innerHTML = CACHE.msgs.map(function (m) {
+    return '<div class="msg ' + (m.sender === ME.uid ? 'me' : 'you') + '">' + esc(m.text) + '</div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('say');
+  const txt = inp.value.trim();
+  if (!txt || !CACHE.chat) return;
+  inp.value = '';
+  try {
+    await MATCHES.doc(CACHE.chat.id).collection('items').add({ sender: ME.uid, text: txt.slice(0, 500), createdAt: Date.now() });
+    await loadMsgs();
+  } catch (e) { toast(friendly(e)); }
+}
+
+function startPoll() {
+  stopPoll();
+  CACHE.timer = setInterval(function () {
+    if (current === 'chat' && CACHE.chat) loadMsgs().catch(function () {});
+    else if (current === 'chats') loadMatches().catch(function () {});
+  }, 4000);
+}
+function stopPoll() { if (CACHE.timer) { clearInterval(CACHE.timer); CACHE.timer = null; } }
+
+/* ---------------- account ---------------- */
+function renderAccount() {
+  if (!PROFILE) { go('signup'); return; }
+  const p = cardOf(PROFILE);
+  const av = document.getElementById('me-av');
+  av.style.cssText = 'width:54px;height:54px;border-radius:16px;font-size:24px;' + avatarHtml(p);
+  av.textContent = p.photo ? '' : p.e;
+  document.getElementById('me-name').textContent = p.n + ', ' + (p.a || '');
+  document.getElementById('me-meta').textContent = '📍 ' + p.c + ' · ' + (p.ints.join(' · ') || 'بدون اهتمامات');
+  const pend = CACHE.pending;
+  document.getElementById('me-plan').textContent = isPremium()
+    ? (PROFILE.plan === 'جولد' ? 'جولد 👑' : 'بلس ⚡')
+    : (pend ? ((pend.plan === 'جولد' ? 'جولد' : 'بلس') + ' — في انتظار التفعيل ⏳') : 'مجاني');
+  document.getElementById('me-plan').style.color = (isPremium() || pend) ? 'var(--gold)' : 'var(--mut)';
+  document.getElementById('me-quota').textContent = isPremium() ? 'غير محدود' : quotaLeft() + ' / ' + CONFIG.freeLikesPerDay;
+  document.getElementById('me-matches').textContent = CACHE.matches.length;
+}
+
+function openEdit() {
+  const u = PROFILE || {};
+  picked = Array.isArray(u.interests) ? u.interests.slice(0, 5) : [];
+  sheet('<div style="max-height:78vh;overflow:auto">' +
+    '<div class="h1" style="margin-top:0;font-size:19px">تعديل الملف</div>' +
+    '<div class="field"><label>الاسم</label><input id="e-name" value="' + esc(u.name || '') + '" maxlength="24"></div>' +
+    '<div class="row">' +
+      '<div class="field" style="flex:1"><label>السن</label><input id="e-age" type="number" value="' + (u.age || '') + '"></div>' +
+      '<div class="field" style="flex:1"><label>المدينة</label><input id="e-city" value="' + esc(u.city || '') + '"></div>' +
+    '</div>' +
+    '<div class="row">' +
+      '<div class="field" style="flex:1"><label>أنا</label><select id="e-gender">' + genderOpts(u.gender) + '</select></div>' +
+      '<div class="field" style="flex:1"><label>بيدور على</label><select id="e-seek">' + seekOpts(seekOf(u)) + '</select></div>' +
+    '</div>' +
+    '<div class="field"><label>نبذة</label><input id="e-bio" value="' + esc(u.bio || '') + '" maxlength="90"></div>' +
+    '<div class="field"><label>اهتمامات</label><div class="chips" id="e-int"></div></div>' +
+    '<div class="field"><label>صورة جديدة (اختياري)</label><input id="e-photo" type="file" accept="image/*" style="padding:11px;font-size:12.5px"></div>' +
+    '<button class="btn" id="btn-edit" onclick="saveEdit()">حفظ</button>' +
+    '<button class="btn ghost" style="margin-top:9px" onclick="closeSheet()">إلغاء</button>' +
+  '</div>');
+  refreshEInt();
+}
+function refreshEInt() {
+  const box = document.getElementById('e-int'); if (!box) return;
+  box.innerHTML = INTS.map(function (i) { return '<button type="button" class="chip ' + (picked.indexOf(i) >= 0 ? 'on' : '') + '" onclick="toggleInt2(\'' + i + '\')">' + i + '</button>'; }).join('');
+}
+function toggleInt2(i) {
+  if (picked.indexOf(i) >= 0) picked = picked.filter(function (x) { return x !== i; });
+  else { if (picked.length >= 5) return toast('٥ اهتمامات كفاية 🙂'); picked.push(i); }
+  refreshEInt();
+}
+
+async function saveEdit() {
+  const n = document.getElementById('e-name').value.trim();
+  const a = parseInt(document.getElementById('e-age').value, 10);
+  const c = document.getElementById('e-city').value.trim() || '—';
+  const b = document.getElementById('e-bio').value.trim();
+  const g = document.getElementById('e-gender').value;
+  const sk = document.getElementById('e-seek').value;
+  if (n.length < 2) return toast('اكتب اسمك');
+  if (!a || a < 18) return toast('لازم ١٨+');
+  const fileEl = document.getElementById('e-photo');
+  const file = (fileEl && fileEl.files && fileEl.files[0]) ? fileEl.files[0] : null;
+  if (file && file.size > 3 * 1024 * 1024) return toast('الصورة كبيرة — اختار أصغر من ٣ ميجا');
+  const btn = document.getElementById('btn-edit');
+  if (btn) { btn.disabled = true; btn.textContent = 'بيتحفظ…'; }
+  try {
+    const upd = { name: n, age: a, city: c, country: countryOf(c), gender: g, seeking: sk, bio: b, interests: picked.slice(), lastSeen: Date.now() };
+    if (file) { try { upd.photo = await shrink(file); } catch (e) {} }
+    await PROFILES.doc(ME.uid).update(upd);
+    PROFILE = Object.assign({}, PROFILE, upd);
+    closeSheet(); renderAccount(); toast('اتحفظ ✅');
+  } catch (e) { toast(friendly(e)); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = 'حفظ'; } }
+}
+
+async function resetAll() {
+  if (!confirm('هتمسح ملفك من الموقع خالص. متأكد؟')) return;
+  try {
+    const sw = await SWIPES.where('by', '==', ME.uid).get();
+    if (sw.size) { const b = db.batch(); sw.forEach(function (d) { b.delete(d.ref); }); await b.commit(); }
+  } catch (e) {}
+  try {
+    const ms = await MATCHES.where('users', 'array-contains', ME.uid).get();
+    const list = [];
+    ms.forEach(function (d) { list.push(d.ref); });
+    for (let i = 0; i < list.length; i++) {
+      try {
+        const items = await list[i].collection('items').get();
+        if (items.size) { const b2 = db.batch(); items.forEach(function (x) { b2.delete(x.ref); }); await b2.commit(); }
+      } catch (e) {}
+      try { await list[i].delete(); } catch (e) {}
+    }
+  } catch (e) {}
+  try { await PROFILES.doc(ME.uid).delete(); } catch (e) {}
+  try { await ME.delete(); } catch (e) {}
+  logout();
+}
+
+function shareSite() {
+  const url = location.origin;
+  if (navigator.share) { navigator.share({ title: 'ميعاد', text: 'تعالى نتعرف 😉', url: url }).catch(function () {}); return; }
+  if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { toast('اتنسخ الرابط ✅'); }).catch(function () { toast(url); }); return; }
+  toast(url);
+}
+
+/* ---------------- الدفع: كود المستخدم + نسخ العنوان ---------------- */
+function myCode() { return (ME && ME.uid) ? ME.uid.slice(0, 6).toUpperCase() : '—'; }
+function copyAddr() {
+  const a = CONFIG.pay.instapay;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(a).then(function () { toast('اتنسخ ✅'); }).catch(function () { toast(a); });
+    return;
+  }
+  toast(a);
+}
+
+/* ---------------- sheets ---------------- */
+function sheet(html) {
+  document.getElementById('sheet-root').innerHTML = '<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">' + html + '</div></div>';
+}
+function closeSheet() { document.getElementById('sheet-root').innerHTML = ''; }
+
+function paywall() {
+  sheet('<div style="text-align:center">' +
+    '<div style="font-size:40px">💗</div>' +
+    '<div class="h1" style="margin:10px 0 6px">خلصت إعجاباتك النهاردة</div>' +
+    '<p class="sub">' + CONFIG.freeLikesPerDay + ' إعجاب في اليوم على الخطة المجانية. ببلس: إعجابات غير محدودة + تشوف كل اللي عجبوا بيك.</p>' +
+    '<button class="btn gold" onclick="openPlans()">افتح بلس ⚡</button>' +
+    '<button class="btn ghost" style="margin-top:9px" onclick="closeSheet()">أرجع بكرة</button>' +
+  '</div>');
+}
+
+function payBlock(showPay) {
+  if (!CONFIG.payReady) {
+    return '<div class="card" style="margin-top:14px;border-style:dashed">' +
+      '<div style="font-size:13.5px;font-weight:800;margin-bottom:6px">الدفع لسه مش متفعّل</div>' +
+      '<div class="note" style="margin:0">الدفع بيتظبط دلوقتي. الاشتراك هيفتح أول ما يشتغل.</div>' +
+    '</div>';
+  }
+  if (!showPay) {
+    return '<button class="btn ghost" style="margin-top:2px" onclick="openPlans(true)">عرض طرق الدفع</button>';
+  }
+  return instapayBlock();
+}
+
+function instapayBlock() {
+  return '<div style="margin-top:16px">' +
+    '<div style="font-size:13.5px;font-weight:800;margin-bottom:9px">الدفع</div>' +
+    '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px">' +
+      '<span style="font-size:12.5px;color:var(--mut)">إنستاباي</span>' +
+      '<b dir="ltr" style="font-size:12.5px;letter-spacing:.2px;word-break:break-all;text-align:right">' + esc(CONFIG.pay.instapay) + '</b>' +
+    '</div>' +
+    '<button class="btn ghost" style="margin-top:9px" onclick="copyAddr()">انسخ العنوان</button>' +
+    '<div class="note">حوّل المبلغ على العنوان ده من تطبيق بنكك، وبعدها اضغط «حوّلت» — التفعيل بيتم يدويًا في أقرب وقت.</div>' +
+  '</div>';
+}
+
+function openPlans(showPay) {
+  const u = PROFILE || {};
+  sheet('<div style="max-height:82vh;overflow:auto">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<div class="h1" style="margin:0;font-size:20px">خطط ميعاد</div>' +
+      '<button onclick="closeSheet()" style="font-size:20px;color:var(--mut)">✕</button>' +
+    '</div>' +
+    '<p class="sub" style="margin:8px 0 16px">المجاني شغال كويس. المدفوع للمزيد وللوصول الأسرع.</p>' +
+
+    '<div class="plan">' +
+      '<h3>مجاني</h3>' +
+      '<div class="price">٠ <small>/ دايمًا</small></div>' +
+      '<ul><li>' + CONFIG.freeLikesPerDay + ' إعجاب في اليوم</li><li>توافق ومحادثات غير محدودة</li><li>ملف شخصي كامل</li></ul>' +
+      '<button class="btn ghost" onclick="closeSheet()">' + (isPremium() ? 'أنت مشترك' : 'خطتك الحالية') + '</button>' +
+    '</div>' +
+
+    '<div class="plan hot">' +
+      '<div class="tag">الأكثر طلبًا</div>' +
+      '<h3>بلس ⚡</h3>' +
+      '<div class="price">' + CONFIG.plans.plus.price + ' ' + CONFIG.plans.plus.cur + ' <small>/ شهر</small></div>' +
+      '<ul><li>إعجابات غير محدودة</li><li>تشوف كل اللي عجب بيك</li><li>ظهور أعلى في الترشيحات</li><li>علامة القراءة</li></ul>' +
+      '<button class="btn" onclick="requestPlan(\'بلس\')">اشترك ببلس</button>' +
+    '</div>' +
+
+    '<div class="plan">' +
+      '<h3>جولد 👑</h3>' +
+      '<div class="price">' + CONFIG.plans.gold.price + ' ' + CONFIG.plans.gold.cur + ' <small>/ شهر</small></div>' +
+      '<ul><li>كل مزايا بلس</li><li>٣ سوبر لايك يوميًا</li><li>تقدر ترجع إعجاب بالغلط</li><li>دعم أسرع</li></ul>' +
+      '<button class="btn ghost" onclick="requestPlan(\'جولد\')">اشترك بجولد</button>' +
+    '</div>' +
+    (CACHE.pending ? '<div class="card" style="margin-top:12px;border-style:dashed">' +
+      '<div style="font-size:13px;font-weight:800">طلبك في انتظار التفعيل ⏳</div>' +
+      '<div class="note" style="margin:6px 0 0">كودك <b style="color:var(--gold)">' + myCode() + '</b> — هنفعّله أول ما التحويل يوصل.</div>' +
+    '</div>' : '') +
+    payBlock(showPay) +
+  '</div>');
+}
+
+function requestPlan(name) {
+  if (!CONFIG.payReady) return toast('الدفع لسه مش متفعّل — قريب');
+  if (CACHE.pending) return toast('طلبك مستني التفعيل — كودك ' + myCode());
+  const amount = name === 'جولد' ? 199 : 99;
+  const money = name === 'جولد' ? CONFIG.plans.gold.price : CONFIG.plans.plus.price;
+  sheet('<div style="max-height:82vh;overflow:auto">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<div class="h1" style="margin:0;font-size:19px">اشتراك ' + esc(name) + '</div>' +
+      '<button onclick="closeSheet()" style="font-size:20px;color:var(--mut)">✕</button>' +
+    '</div>' +
+    '<div class="price" style="margin:6px 0 16px">' + money + ' ' + CONFIG.plans.plus.cur + ' <small>/ شهر</small></div>' +
+    '<div class="card" style="border-style:dashed">' +
+      '<div style="font-size:13px;font-weight:800;margin-bottom:9px">١ · ابعت ' + money + ' ج.م على إنستاباي</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 13px">' +
+        '<span style="font-size:12.5px;color:var(--mut)">العنوان</span>' +
+        '<b dir="ltr" style="font-size:12.5px;word-break:break-all;text-align:right">' + esc(CONFIG.pay.instapay) + '</b>' +
+      '</div>' +
+      '<button class="btn ghost" style="margin-top:9px" onclick="copyAddr()">انسخ العنوان</button>' +
+      '<div class="note" style="margin:14px 0 0">٢ · لو تطبيق بنكك فيه خانة ملاحظات، اكتب كودك: <b style="color:var(--gold)">' + myCode() + '</b></div>' +
+    '</div>' +
+    '<button class="btn gold" style="margin-top:14px" id="btn-paid" onclick="markPaid(\'' + name + '\',' + amount + ')">حوّلت المبلغ ✓</button>' +
+    '<button class="btn ghost" style="margin-top:9px" onclick="closeSheet()">بعدين</button>' +
+  '</div>');
+}
+
+async function markPaid(name, amount) {
+  const btn = document.getElementById('btn-paid');
+  if (btn) { btn.disabled = true; btn.textContent = 'بيتسجل…'; }
+  const ord = {
+    user: ME.uid, plan: name, amount: amount, status: 'pending', code: myCode(),
+    name: (PROFILE && PROFILE.name) || '', contact: (ME.email || ''),
+    address: (PROFILE && PROFILE.city) || '', createdAt: Date.now()
+  };
+  try {
+    await ORDERS.add(ord);
+  } catch (e) {
+    toast(friendly(e));
+    if (btn) { btn.disabled = false; btn.textContent = 'حوّلت المبلغ ✓'; }
+    return;
+  }
+  CACHE.pending = ord;
+  renderAccount();
+  sheet('<div style="text-align:center">' +
+    '<div style="font-size:38px">📩</div>' +
+    '<div class="h1" style="margin:10px 0 6px">طلبك اتسجّل</div>' +
+    '<p class="sub">كودك <b style="color:var(--gold)">' + myCode() + '</b>. هنفعّل اشتراكك أول ما التحويل يوصل — مش محتاج تعمل حاجة تاني.</p>' +
+    '<button class="btn" onclick="closeSheet()">تمام</button>' +
+  '</div>');
+}
+
+async function loadOrder() {
+  CACHE.pending = null;
+  try {
+    const snap = await ORDERS.where('user', '==', ME.uid).get();
+    let best = null;
+    snap.forEach(function (d) {
+      const o = d.data();
+      if (o.status !== 'pending') return;
+      if (!best || (o.createdAt || 0) > (best.createdAt || 0)) best = o;
+    });
+    CACHE.pending = best;
+  } catch (e) {}
+}
+
+/* ---------------- boot ---------------- */
+(function boot() {
+  renderInts();
+  const photoEl = document.getElementById('f-photo');
+  if (photoEl) photoEl.addEventListener('change', function (e) {
+    const f = e.target.files && e.target.files[0];
+    if (f && f.size > 3 * 1024 * 1024) toast('الصورة كبيرة — اختار أصغر من ٣ ميجا');
+  });
+
+  auth.onAuthStateChanged(async function (u) {
+    if (signingUp) return;
+    if (!u) { ME = null; PROFILE = null; appReady = false; go('landing'); return; }
+    if (appReady && ME && ME.uid === u.uid) return;
+    ME = u;
+    try {
+      const ok = await loadProfile();
+      if (!ok) { go('signup'); return; }
+      await startApp();
+    } catch (e) { go('landing'); }
+  });
+})();
+
+</script>
+</body>
+</html>

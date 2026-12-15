@@ -315,9 +315,9 @@ const CONFIG = {
     plus: { name: 'بلس',  price: '٩٩',  cur: 'ج.م' },
     gold: { name: 'جولد', price: '١٩٩', cur: 'ج.م' }
   },
-  // ↓↓↓ الدفع لسه مش متظبط. بدّل التلات قيم اللي تحت بأرقامك الحقيقية، وبعدها خلي payReady: true ↓↓↓
+  // ↓↓↓ الدفع: إنستاباي بس — عنوان بس، من غير أي رقم تليفون. بدّل العنوان وخلي payReady: true ↓↓↓
   payReady: false,
-  pay: { vodafone: 'VODAFONE_NUMBER_HERE', instapay: 'INSTAPAY_HERE', whatsapp: 'WHATSAPP_NUMBER_HERE' }
+  pay: { instapay: 'INSTAPAY_ADDRESS_HERE' }
 };
 
 const FIREBASE_CONFIG = {
@@ -366,7 +366,7 @@ let signingUp = false;
 let appReady = false;
 let CACHE = {
   profiles: [], byUser: {}, swiped: new Set(), likeCount: 0, scope: '',
-  matches: [], lastMsg: {}, likesYou: [], chat: null, msgs: [], timer: null
+  matches: [], lastMsg: {}, likesYou: [], chat: null, msgs: [], timer: null, pending: null
 };
 
 /* ---------------- errors ---------------- */
@@ -589,6 +589,7 @@ async function startApp() {
   appReady = true;
   go('discover');
   try { await loadDeck(); } catch (e) { toast(friendly(e)); }
+  loadOrder().then(function () { if (current === 'account') renderAccount(); }).catch(function () {});
   loadMatches().catch(function () {});
   loadLikesYou().catch(function () {});
 }
@@ -938,8 +939,11 @@ function renderAccount() {
   av.textContent = p.photo ? '' : p.e;
   document.getElementById('me-name').textContent = p.n + ', ' + (p.a || '');
   document.getElementById('me-meta').textContent = '📍 ' + p.c + ' · ' + (p.ints.join(' · ') || 'بدون اهتمامات');
-  document.getElementById('me-plan').textContent = isPremium() ? (PROFILE.plan === 'gold' ? 'جولد 👑' : 'بلس ⚡') : 'مجاني';
-  document.getElementById('me-plan').style.color = isPremium() ? 'var(--gold)' : 'var(--mut)';
+  const pend = CACHE.pending;
+  document.getElementById('me-plan').textContent = isPremium()
+    ? (PROFILE.plan === 'جولد' ? 'جولد 👑' : 'بلس ⚡')
+    : (pend ? ((pend.plan === 'جولد' ? 'جولد' : 'بلس') + ' — في انتظار التفعيل ⏳') : 'مجاني');
+  document.getElementById('me-plan').style.color = (isPremium() || pend) ? 'var(--gold)' : 'var(--mut)';
   document.getElementById('me-quota').textContent = isPremium() ? 'غير محدود' : quotaLeft() + ' / ' + CONFIG.freeLikesPerDay;
   document.getElementById('me-matches').textContent = CACHE.matches.length;
 }
@@ -1030,6 +1034,17 @@ function shareSite() {
   toast(url);
 }
 
+/* ---------------- الدفع: كود المستخدم + نسخ العنوان ---------------- */
+function myCode() { return (ME && ME.uid) ? ME.uid.slice(0, 6).toUpperCase() : '—'; }
+function copyAddr() {
+  const a = CONFIG.pay.instapay;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(a).then(function () { toast('اتنسخ ✅'); }).catch(function () { toast(a); });
+    return;
+  }
+  toast(a);
+}
+
 /* ---------------- sheets ---------------- */
 function sheet(html) {
   document.getElementById('sheet-root').innerHTML = '<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">' + html + '</div></div>';
@@ -1050,18 +1065,24 @@ function payBlock(showPay) {
   if (!CONFIG.payReady) {
     return '<div class="card" style="margin-top:14px;border-style:dashed">' +
       '<div style="font-size:13.5px;font-weight:800;margin-bottom:6px">الدفع لسه مش متفعّل</div>' +
-      '<div class="note" style="margin:0">طرق الدفع بتتظبط دلوقتي. الاشتراك هيفتح أول ما الأرقام تتحدد.</div>' +
+      '<div class="note" style="margin:0">الدفع بيتظبط دلوقتي. الاشتراك هيفتح أول ما يشتغل.</div>' +
     '</div>';
   }
   if (!showPay) {
     return '<button class="btn ghost" style="margin-top:2px" onclick="openPlans(true)">عرض طرق الدفع</button>';
   }
+  return instapayBlock();
+}
+
+function instapayBlock() {
   return '<div style="margin-top:16px">' +
-    '<div style="font-size:13.5px;font-weight:800;margin-bottom:9px">طرق الدفع</div>' +
-    '<div class="payrow"><span>فودافون كاش</span><b>' + esc(CONFIG.pay.vodafone) + '</b></div>' +
-    '<div class="payrow"><span>إنستاباي</span><b>' + esc(CONFIG.pay.instapay) + '</b></div>' +
-    '<div class="payrow"><span>واتساب</span><b>' + esc(CONFIG.pay.whatsapp) + '</b></div>' +
-    '<div class="note">حوّل المبلغ وبعدها ابعت صورة التحويل على واتساب مع اسمك في الموقع — التفعيل بيتم يدويًا خلال وقت قصير.</div>' +
+    '<div style="font-size:13.5px;font-weight:800;margin-bottom:9px">الدفع</div>' +
+    '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px">' +
+      '<span style="font-size:12.5px;color:var(--mut)">إنستاباي</span>' +
+      '<b dir="ltr" style="font-size:12.5px;letter-spacing:.2px;word-break:break-all;text-align:right">' + esc(CONFIG.pay.instapay) + '</b>' +
+    '</div>' +
+    '<button class="btn ghost" style="margin-top:9px" onclick="copyAddr()">انسخ العنوان</button>' +
+    '<div class="note">حوّل المبلغ على العنوان ده من تطبيق بنكك، وبعدها اضغط «حوّلت» — التفعيل بيتم يدويًا في أقرب وقت.</div>' +
   '</div>';
 }
 
@@ -1095,26 +1116,76 @@ function openPlans(showPay) {
       '<ul><li>كل مزايا بلس</li><li>٣ سوبر لايك يوميًا</li><li>تقدر ترجع إعجاب بالغلط</li><li>دعم أسرع</li></ul>' +
       '<button class="btn ghost" onclick="requestPlan(\'جولد\')">اشترك بجولد</button>' +
     '</div>' +
+    (CACHE.pending ? '<div class="card" style="margin-top:12px;border-style:dashed">' +
+      '<div style="font-size:13px;font-weight:800">طلبك في انتظار التفعيل ⏳</div>' +
+      '<div class="note" style="margin:6px 0 0">كودك <b style="color:var(--gold)">' + myCode() + '</b> — هنفعّله أول ما التحويل يوصل.</div>' +
+    '</div>' : '') +
     payBlock(showPay) +
-    (CONFIG.payReady ? '<div class="note">الدفع يدوي حاليًا: تحوّل، تبعت الإثبات، وبيتم التفعيل. (' + (u.name ? 'مرحبًا ' + esc(u.name) : 'سجّل الأول') + ')</div>' : '') +
   '</div>');
 }
 
-async function requestPlan(name) {
+function requestPlan(name) {
   if (!CONFIG.payReady) return toast('الدفع لسه مش متفعّل — قريب');
+  if (CACHE.pending) return toast('طلبك مستني التفعيل — كودك ' + myCode());
   const amount = name === 'جولد' ? 199 : 99;
+  const money = name === 'جولد' ? CONFIG.plans.gold.price : CONFIG.plans.plus.price;
+  sheet('<div style="max-height:82vh;overflow:auto">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center">' +
+      '<div class="h1" style="margin:0;font-size:19px">اشتراك ' + esc(name) + '</div>' +
+      '<button onclick="closeSheet()" style="font-size:20px;color:var(--mut)">✕</button>' +
+    '</div>' +
+    '<div class="price" style="margin:6px 0 16px">' + money + ' ' + CONFIG.plans.plus.cur + ' <small>/ شهر</small></div>' +
+    '<div class="card" style="border-style:dashed">' +
+      '<div style="font-size:13px;font-weight:800;margin-bottom:9px">١ · ابعت ' + money + ' ج.م على إنستاباي</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 13px">' +
+        '<span style="font-size:12.5px;color:var(--mut)">العنوان</span>' +
+        '<b dir="ltr" style="font-size:12.5px;word-break:break-all;text-align:right">' + esc(CONFIG.pay.instapay) + '</b>' +
+      '</div>' +
+      '<button class="btn ghost" style="margin-top:9px" onclick="copyAddr()">انسخ العنوان</button>' +
+      '<div class="note" style="margin:14px 0 0">٢ · لو تطبيق بنكك فيه خانة ملاحظات، اكتب كودك: <b style="color:var(--gold)">' + myCode() + '</b></div>' +
+    '</div>' +
+    '<button class="btn gold" style="margin-top:14px" id="btn-paid" onclick="markPaid(\'' + name + '\',' + amount + ')">حوّلت المبلغ ✓</button>' +
+    '<button class="btn ghost" style="margin-top:9px" onclick="closeSheet()">بعدين</button>' +
+  '</div>');
+}
+
+async function markPaid(name, amount) {
+  const btn = document.getElementById('btn-paid');
+  if (btn) { btn.disabled = true; btn.textContent = 'بيتسجل…'; }
+  const ord = {
+    user: ME.uid, plan: name, amount: amount, status: 'pending', code: myCode(),
+    name: (PROFILE && PROFILE.name) || '', contact: (ME.email || ''),
+    address: (PROFILE && PROFILE.city) || '', createdAt: Date.now()
+  };
   try {
-    if (ME) await ORDERS.add({ user: ME.uid, plan: name, amount: amount, status: 'pending', contact: (ME.email || ''), createdAt: Date.now() });
-  } catch (e) {}
+    await ORDERS.add(ord);
+  } catch (e) {
+    toast(friendly(e));
+    if (btn) { btn.disabled = false; btn.textContent = 'حوّلت المبلغ ✓'; }
+    return;
+  }
+  CACHE.pending = ord;
+  renderAccount();
   sheet('<div style="text-align:center">' +
     '<div style="font-size:38px">📩</div>' +
     '<div class="h1" style="margin:10px 0 6px">طلبك اتسجّل</div>' +
-    '<p class="sub">خطة <b style="color:var(--gold)">' + esc(name) + '</b>. حوّل المبلغ على أحد الأرقام، وابعت صورة التحويل على واتساب مع اسمك — يترفع لك الاشتراك بعد التأكيد.</p>' +
-    '<div class="payrow"><span>فودافون كاش</span><b>' + esc(CONFIG.pay.vodafone) + '</b></div>' +
-    '<div class="payrow"><span>إنستاباي</span><b>' + esc(CONFIG.pay.instapay) + '</b></div>' +
-    '<div class="payrow"><span>واتساب</span><b>' + esc(CONFIG.pay.whatsapp) + '</b></div>' +
+    '<p class="sub">كودك <b style="color:var(--gold)">' + myCode() + '</b>. هنفعّل اشتراكك أول ما التحويل يوصل — مش محتاج تعمل حاجة تاني.</p>' +
     '<button class="btn" onclick="closeSheet()">تمام</button>' +
   '</div>');
+}
+
+async function loadOrder() {
+  CACHE.pending = null;
+  try {
+    const snap = await ORDERS.where('user', '==', ME.uid).get();
+    let best = null;
+    snap.forEach(function (d) {
+      const o = d.data();
+      if (o.status !== 'pending') return;
+      if (!best || (o.createdAt || 0) > (best.createdAt || 0)) best = o;
+    });
+    CACHE.pending = best;
+  } catch (e) {}
 }
 
 /* ---------------- boot ---------------- */

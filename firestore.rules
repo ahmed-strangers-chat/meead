@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function si() { return request.auth != null; }
+    function me(u) { return si() && request.auth.uid == u; }
+    function admin() { return si() && request.auth.token.email == 'ahmed12126060@gmail.com'; }
+    function md(m) { return get(/databases/$(database)/documents/matches/$(m)).data; }
+
+    match /profiles/{uid} {
+      allow read: if si();
+      allow create: if me(uid) && request.resource.data.uid == uid
+        && request.resource.data.plan == 'free'
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 24
+        && request.resource.data.age is number && request.resource.data.age >= 18 && request.resource.data.age <= 90
+        && request.resource.data.interests is list && request.resource.data.interests.size() <= 5;
+      allow update: if (me(uid) && request.resource.data.uid == uid
+          && request.resource.data.plan == resource.data.plan)
+        || (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan'])
+          && request.resource.data.plan in ['free', 'بلس', 'جولد']);
+      allow delete: if me(uid);
+    }
+
+    match /swipes/{s} {
+      allow read: if si() && (resource.data.by == request.auth.uid || resource.data.target == request.auth.uid);
+      allow create: if si() && request.resource.data.by == request.auth.uid
+        && request.resource.data.target != request.auth.uid
+        && (request.resource.data.dir == 'like' || request.resource.data.dir == 'pass')
+        && s == request.resource.data.by + '_' + request.resource.data.target;
+      allow update: if si() && resource.data.by == request.auth.uid
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.target == resource.data.target
+        && (request.resource.data.dir == 'like' || request.resource.data.dir == 'pass');
+      allow delete: if si() && resource.data.by == request.auth.uid;
+    }
+
+    match /matches/{mid} {
+      allow read: if si() && request.auth.uid in resource.data.users;
+      allow create: if si() && request.resource.data.users.size() == 2
+        && request.auth.uid in request.resource.data.users
+        && mid == request.resource.data.a + '_' + request.resource.data.b
+        && request.resource.data.a < request.resource.data.b
+        && get(/databases/$(database)/documents/swipes/$(request.resource.data.a + '_' + request.resource.data.b)).data.dir == 'like'
+        && get(/databases/$(database)/documents/swipes/$(request.resource.data.b + '_' + request.resource.data.a)).data.dir == 'like';
+      allow update: if false;
+      allow delete: if si() && request.auth.uid in resource.data.users;
+      match /items/{i} {
+        allow read: if si() && request.auth.uid in md(mid).users;
+        allow create: if si() && request.resource.data.sender == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.auth.uid in md(mid).users;
+        allow update: if false;
+        allow delete: if si() && request.auth.uid in md(mid).users;
+      }
+    }
+
+    match /orders/{o} {
+      allow read: if si() && (resource.data.user == request.auth.uid || admin());
+      allow create: if si() && request.resource.data.user == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.amount is number
+        && request.resource.data.amount in [99, 199]
+        && request.resource.data.plan in ['بلس', 'جولد']
+        && request.resource.data.keys().hasOnly(['user', 'plan', 'amount', 'status', 'code', 'name', 'contact', 'address', 'createdAt']);
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['active', 'canceled'];
+      allow delete: if admin();
+    }
+  }
+}
