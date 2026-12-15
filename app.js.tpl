@@ -356,11 +356,11 @@ function renderDeck() {
     (third ? cardHtml(third, 'scale(.9) translateY(14px)', '0.28') : '') +
     (next ? cardHtml(next, 'scale(.95) translateY(7px)', '0.5') : '') +
     cardHtml(top, '', '1', true);
-  bindSwipe(d.querySelector('.swipe.top'));
+  bindSwipe(d.querySelector('.swipe.is-top'));
 }
 
 function cardHtml(p, tf, op, top) {
-  return '<div class="swipe ' + (top ? 'top' : '') + '" data-id="' + p.id + '" style="transform:' + (tf || 'none') + ';opacity:' + (op || 1) + '">' +
+  return '<div class="swipe ' + (top ? 'is-top' : '') + '" data-id="' + p.id + '" style="transform:' + (tf || 'none') + ';opacity:' + (op || 1) + '">' +
     '<div class="ph" style="' + avatarHtml(p) + '">' + (p.photo ? '' : p.e) +
       '<div class="stamp like" id="st-l-' + p.id + '">إعجاب</div>' +
       '<div class="stamp nope" id="st-n-' + p.id + '">تخطي</div>' +
@@ -405,7 +405,7 @@ function bindSwipe(el) {
 }
 
 function swipeBtn(kind) {
-  const el = document.querySelector('.swipe.top');
+  const el = document.querySelector('.swipe.is-top');
   if (!el) return;
   if (kind === 'yes' && quotaLeft() <= 0) return paywall();
   el.style.transition = 'transform .3s ease, opacity .3s ease';
