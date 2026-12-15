@@ -54,13 +54,37 @@ head = must_replace(
     'deck scope line'
 )
 
+# 4) تثبيت التطبيق على الموبايل (manifest + service worker) — من غير ما يتغير التصميم
+head = must_replace(
+    head,
+    '<link rel="icon" href="data:image/svg+xml,',
+    '<link rel="manifest" href="manifest.webmanifest">\n'
+    '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
+    '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+    '<meta name="mobile-web-app-capable" content="yes">\n'
+    '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'
+    '<meta name="apple-mobile-web-app-title" content="ميعاد">\n'
+    '<link rel="icon" href="data:image/svg+xml,',
+    'manifest + apple tags'
+)
+
+SW_REG = """
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+  });
+}
+</script>
+"""
+
 js = tpl.replace('__FB_CONFIG__', json.dumps(cfg, ensure_ascii=False, indent=2))
 assert '__FB_CONFIG__' not in js
 
 SDK = ('<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>\n'
        '<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>\n'
        '<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>\n')
-out = head + SDK + '<script>\n' + js + '\n</script>\n</body>\n</html>\n'
+out = head + SDK + '<script>\n' + js + '\n</script>\n' + SW_REG + '</body>\n</html>\n'
 io.open(OUT, 'w', encoding='utf-8').write(out)
 print('wrote', OUT, len(out), 'bytes')
 
