@@ -9,8 +9,8 @@ const CONFIG = {
     gold: { name: 'جولد', price: '١٩٩', cur: 'ج.م' }
   },
   // ↓↓↓ الدفع: إنستاباي بس — عنوان بس، من غير أي رقم تليفون. بدّل العنوان وخلي payReady: true ↓↓↓
-  payReady: false,
-  pay: { instapay: 'INSTAPAY_ADDRESS_HERE' }
+  payReady: true,
+  pay: { instapay: 'ahmedalshazly1212@instapay' }
 };
 
 const FIREBASE_CONFIG = __FB_CONFIG__;
