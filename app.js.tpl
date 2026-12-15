@@ -45,13 +45,15 @@ const PROFILES = db.collection('profiles');
 const SWIPES = db.collection('swipes');
 const MATCHES = db.collection('matches');
 const ORDERS = db.collection('orders');
+const BLOCKS = db.collection('blocks');
+const REPORTS = db.collection('reports');
 
 let ME = null;
 let PROFILE = null;
 let signingUp = false;
 let appReady = false;
 let CACHE = {
-  profiles: [], byUser: {}, swiped: new Set(), likeCount: 0, scope: '',
+  profiles: [], byUser: {}, swiped: new Set(), blocked: new Set(), likeCount: 0, scope: '',
   matches: [], lastMsg: {}, likesYou: [], chat: null, msgs: [], timer: null, pending: null
 };
 
@@ -71,7 +73,7 @@ function friendly(e) {
 /* ---------------- session ---------------- */
 function clearSession() {
   ME = null; PROFILE = null; appReady = false;
-  CACHE = { profiles: [], byUser: {}, swiped: new Set(), likeCount: 0, scope: '', matches: [], lastMsg: {}, likesYou: [], chat: null, msgs: [], timer: null };
+  CACHE = { profiles: [], byUser: {}, swiped: new Set(), blocked: new Set(), likeCount: 0, scope: '', matches: [], lastMsg: {}, likesYou: [], chat: null, msgs: [], timer: null };
 }
 function logout() {
   stopPoll();
@@ -124,6 +126,27 @@ function shrink(file) {
     img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('image')); };
     img.src = url;
   });
+}
+
+/* السن من تاريخ الميلاد — والموقع لـ١٨+ بس */
+function ageFromDob(s) {
+  if (!s) return 0;
+  const d = new Date(s + 'T00:00:00');
+  if (isNaN(d)) return 0;
+  const t = new Date();
+  let a = t.getFullYear() - d.getFullYear();
+  const m = t.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && t.getDate() < d.getDate())) a--;
+  return a;
+}
+function checkDob() {
+  const n = document.getElementById('f-dob-note');
+  if (!n) return;
+  const v = val('f-dob');
+  if (!v) { n.textContent = ''; return; }
+  const a = ageFromDob(v);
+  if (a < 18) { n.style.color = '#ff8aa8'; n.textContent = 'الموقع للبالغين ١٨ سنة أو أكبر — مش هتقدر تكمل.'; }
+  else { n.style.color = 'var(--mut)'; n.textContent = 'السن: ' + a; }
 }
 
 /* ---------------- المدن والترشيح ---------------- */
@@ -191,7 +214,9 @@ function toggleInt(i) {
 
 async function saveSignup() {
   const n = val('f-name').trim();
-  const a = parseInt(val('f-age'), 10);
+  const dob = val('f-dob');
+  const a = ageFromDob(dob);
+  const agree = document.getElementById('f-agree');
   const c = val('f-city');
   const g = val('f-gender');
   const sk = val('f-seek') || defaultSeek(g);
@@ -199,8 +224,10 @@ async function saveSignup() {
   const email = val('f-email').trim().toLowerCase();
   const pass = val('f-pass');
   if (n.length < 2) return toast('اكتب اسمك الأول');
-  if (!a || a < 18) return toast('لازم السن ١٨ أو أكبر');
-  if (a > 90) return toast('اتأكد من السن');
+  if (!dob) return toast('اكتب تاريخ ميلادك');
+  if (!a || a < 18) return toast('الموقع للبالغين ١٨ سنة أو أكبر');
+  if (a > 90) return toast('اتأكد من تاريخ الميلاد');
+  if (!agree || !agree.checked) return toast('لازم توافق على الشروط وسياسة الخصوصية');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('اكتب إيميل صح');
   if (pass.length < 8) return toast('كلمة السر ٨ حروف على الأقل');
   const fileEl = document.getElementById('f-photo');
@@ -274,6 +301,7 @@ async function loadProfile() {
 async function startApp() {
   appReady = true;
   go('discover');
+  try { await loadBlocks(); } catch (e) {}
   try { await loadDeck(); } catch (e) { toast(friendly(e)); }
   loadOrder().then(function () { if (current === 'account') renderAccount(); }).catch(function () {});
   loadMatches().catch(function () {});
@@ -303,6 +331,7 @@ async function loadDeck() {
     p.uid = p.uid || p.id;
     if (!p.uid || p.uid === ME.uid) return;
     if (p.active === false) return;
+    if (CACHE.blocked.has(p.uid)) return;
     if (seen[p.uid]) return;
     if (!wants(me, p)) return;
     seen[p.uid] = 1;
@@ -363,6 +392,7 @@ function renderDeck() {
 function cardHtml(p, tf, op, top) {
   return '<div class="swipe ' + (top ? 'is-top' : '') + '" data-id="' + p.id + '" style="transform:' + (tf || 'none') + ';opacity:' + (op || 1) + '">' +
     '<div class="ph" style="' + avatarHtml(p) + '">' + (p.photo ? '' : p.e) +
+      (top ? '<button class="mini" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();cardMenu(\'' + p.id + '\')">⚐</button>' : '') +
       '<div class="stamp like" id="st-l-' + p.id + '">إعجاب</div>' +
       '<div class="stamp nope" id="st-n-' + p.id + '">تخطي</div>' +
       '<div class="who">' +
@@ -477,7 +507,7 @@ async function loadLikesYou() {
   snap.forEach(function (d) { const s = d.data(); if (s.dir === 'like') uids.push(s.by); });
   await loadAllProfiles(uids);
   const matched = new Set(CACHE.matches.map(function (m) { return m.other; }));
-  CACHE.likesYou = uids.map(function (u) { return CACHE.byUser[u]; }).filter(Boolean).filter(function (p) { return !matched.has(p.uid); }).map(cardOf);
+  CACHE.likesYou = uids.map(function (u) { return CACHE.byUser[u]; }).filter(Boolean).filter(function (p) { return !matched.has(p.uid) && !CACHE.blocked.has(p.uid); }).map(cardOf);
   renderLikes();
 }
 
@@ -533,7 +563,7 @@ async function loadMatches() {
   CACHE.matches = rows.map(function (m) {
     const other = m.a === ME.uid ? m.b : m.a;
     return { id: m.id, other: other, created: m.createdAt, p: CACHE.byUser[other] || null };
-  }).filter(function (m) { return m.p; });
+  }).filter(function (m) { return m.p && !CACHE.blocked.has(m.other); });
 
   CACHE.lastMsg = {};
   await Promise.all(CACHE.matches.map(async function (m) {
@@ -568,6 +598,7 @@ async function openChat(matchId) {
   let m = CACHE.matches.find(function (x) { return x.id === matchId; });
   if (!m) { await loadMatches(); m = CACHE.matches.find(function (x) { return x.id === matchId; }); }
   if (!m) return toast('التوافق مش موجود');
+  if (CACHE.blocked.has(m.other)) return toast('الشخص ده محجوب — افتح «الأشخاص المحجوبين» من حسابي');
   CACHE.chat = m; chatId = matchId;
   const p = cardOf(m.p);
   const av = document.getElementById('chat-av');
@@ -590,8 +621,9 @@ async function loadMsgs() {
 
 function renderMsgs() {
   const box = document.getElementById('msgs');
-  box.innerHTML = CACHE.msgs.map(function (m) {
-    return '<div class="msg ' + (m.sender === ME.uid ? 'me' : 'you') + '">' + esc(m.text) + '</div>';
+  box.innerHTML = CACHE.msgs.map(function (m, i) {
+    const mine = m.sender === ME.uid;
+    return '<div class="msg ' + (mine ? 'me' : 'you') + '"' + (mine ? '' : ' onclick="msgMenu(' + i + ')"') + '>' + esc(m.text) + '</div>';
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
@@ -690,27 +722,238 @@ async function saveEdit() {
   finally { if (btn) { btn.disabled = false; btn.textContent = 'حفظ'; } }
 }
 
-async function resetAll() {
-  if (!confirm('هتمسح ملفك من الموقع خالص. متأكد؟')) return;
+/* ---------------- الأمان: بلاغ + حجب ---------------- */
+const REASONS = ['محتوى غير لائق', 'تحرش أو إساءة', 'حساب مزيف', 'يبدو تحت ١٨ سنة', 'سبب تاني'];
+let REP = null;
+
+function cardMenu(uid) {
+  const p = CACHE.profiles.find(function (x) { return x.uid === uid; }) || CACHE.byUser[uid] || {};
+  sheet('<div>' +
+    '<div class="h1" style="margin-top:0;font-size:18px">' + esc(p.name || 'الملف') + '</div>' +
+    '<p class="sub">مش مرتاح لحاجة؟ البلاغ بيوصل لصاحب الموقع بس.</p>' +
+    '<button class="rep" onclick="reportProfile(\'' + uid + '\')"><span class="ic2">🚩</span> بلّغ عن الملف</button>' +
+    '<button class="rep" onclick="blockUser(\'' + uid + '\')"><span class="ic2">🚫</span> احجب الشخص ده</button>' +
+    '<button class="btn ghost" style="margin-top:6px" onclick="closeSheet()">إلغاء</button>' +
+  '</div>');
+}
+
+function reasonSheet(title) {
+  sheet('<div>' +
+    '<div class="h1" style="margin-top:0;font-size:18px">' + esc(title) + '</div>' +
+    '<p class="sub">اختار السبب:</p>' +
+    REASONS.map(function (r) {
+      return '<button class="rep" onclick="sendReport(\'' + r + '\')"><span class="ic2">•</span> ' + r + '</button>';
+    }).join('') +
+    '<button class="btn ghost" style="margin-top:6px" onclick="closeSheet()">إلغاء</button>' +
+  '</div>');
+}
+
+function reportProfile(uid) {
+  const p = CACHE.profiles.find(function (x) { return x.uid === uid; }) || CACHE.byUser[uid] || {};
+  REP = { kind: 'profile', target: uid, matchId: '', text: '' };
+  reasonSheet('بلّغ عن ' + (p.name || 'الملف'));
+}
+
+function reportMessage(i) {
+  const m = CACHE.msgs[i];
+  if (!m || !CACHE.chat) return;
+  REP = { kind: 'message', target: CACHE.chat.other, matchId: CACHE.chat.id, text: m.text || '' };
+  reasonSheet('بلّغ عن الرسالة');
+}
+
+async function sendReport(reason) {
+  const r = REP;
+  REP = null;
+  closeSheet();
+  if (!r || !ME) return;
+  const doc = { by: ME.uid, target: r.target, kind: r.kind, reason: String(reason || '').slice(0, 200), createdAt: Date.now() };
+  if (r.kind === 'message') { doc.matchId = r.matchId || ''; doc.text = String(r.text || '').slice(0, 500); }
   try {
-    const sw = await SWIPES.where('by', '==', ME.uid).get();
-    if (sw.size) { const b = db.batch(); sw.forEach(function (d) { b.delete(d.ref); }); await b.commit(); }
+    await REPORTS.add(doc);
+    toast('اتبلّغ ✅ شكرًا — هنراجعه');
+  } catch (e) { toast(friendly(e)); }
+}
+
+async function loadBlocks() {
+  CACHE.blocked = new Set();
+  try {
+    const s = await BLOCKS.where('by', '==', ME.uid).get();
+    s.forEach(function (d) { CACHE.blocked.add(d.data().target); });
   } catch (e) {}
+}
+
+async function blockUser(uid, name) {
+  if (!uid || uid === ME.uid) return;
+  const p = CACHE.byUser[uid] || {};
+  const nm = name || p.name || '';
+  if (!confirm('تحجب ' + (nm || 'الشخص ده') + '؟ مش هيظهرلك تاني ومش هيقدر يبعتلك رسايل.')) return;
   try {
-    const ms = await MATCHES.where('users', 'array-contains', ME.uid).get();
-    const list = [];
-    ms.forEach(function (d) { list.push(d.ref); });
-    for (let i = 0; i < list.length; i++) {
-      try {
-        const items = await list[i].collection('items').get();
-        if (items.size) { const b2 = db.batch(); items.forEach(function (x) { b2.delete(x.ref); }); await b2.commit(); }
-      } catch (e) {}
-      try { await list[i].delete(); } catch (e) {}
+    await BLOCKS.doc(ME.uid + '_' + uid).set({ by: ME.uid, target: uid, createdAt: Date.now() });
+    CACHE.blocked.add(uid);
+    closeSheet();
+    toast('اتحجب ✅ — تقدر تلغي الحجب من «حسابي»');
+    if (current === 'chat') go('chats');
+    loadDeck().catch(function () {});
+    loadMatches().catch(function () {});
+    loadLikesYou().catch(function () {});
+  } catch (e) { toast(friendly(e)); }
+}
+
+async function unblockUser(uid) {
+  try {
+    await BLOCKS.doc(ME.uid + '_' + uid).delete();
+    CACHE.blocked.delete(uid);
+    toast('اتفك الحجب');
+    loadDeck().catch(function () {});
+    loadMatches().catch(function () {});
+    loadLikesYou().catch(function () {});
+    openBlocked();
+  } catch (e) { toast(friendly(e)); }
+}
+
+async function openBlocked() {
+  const ids = Array.from(CACHE.blocked);
+  if (!ids.length) {
+    sheet('<div><div class="h1" style="margin-top:0;font-size:18px">المحجوبين</div>' +
+      '<p class="sub">مفيش حد محجوب دلوقتي. لما تحجب حد، هيتشال من الترشيحات والمحادثات ومش هيقدر يبعتلك رسايل.</p>' +
+      '<button class="btn ghost" onclick="closeSheet()">تمام</button></div>');
+    return;
+  }
+  const docs = await Promise.all(ids.map(function (u) { return PROFILES.doc(u).get().catch(function () { return null; }); }));
+  const rows = docs.map(function (d, i) {
+    const p = (d && d.exists) ? d.data() : { name: 'حساب محذوف' };
+    p.uid = ids[i];
+    const c = cardOf(p);
+    return '<div class="pitem"><div class="av" style="' + avatarHtml(c) + '">' + (c.photo ? '' : c.e) + '</div>' +
+      '<div class="t"><b>' + esc(c.n) + '</b><span>' + esc(c.c) + '</span></div>' +
+      '<button class="badge" onclick="unblockUser(\'' + ids[i] + '\')">إلغاء الحجب</button></div>';
+  }).join('');
+  sheet('<div><div class="h1" style="margin-top:0;font-size:18px">المحجوبين</div>' + rows +
+    '<button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">تمام</button></div>');
+}
+
+function chatMenu() {
+  if (!CACHE.chat) return;
+  const other = CACHE.chat.other;
+  const p = CACHE.byUser[other] || {};
+  const blocked = CACHE.blocked.has(other);
+  sheet('<div>' +
+    '<div class="h1" style="margin-top:0;font-size:18px">' + esc(p.name || 'المحادثة') + '</div>' +
+    '<p class="sub">البلاغات بتروح لصاحب الموقع بس — الطرف التاني مش بيشوفها.</p>' +
+    '<button class="rep" onclick="reportProfile(\'' + other + '\')"><span class="ic2">🚩</span> بلّغ عن الشخص ده</button>' +
+    (blocked
+      ? '<button class="rep" onclick="closeSheet();unblockUser(\'' + other + '\')"><span class="ic2">♻️</span> إلغاء الحجب</button>'
+      : '<button class="rep" onclick="blockUser(\'' + other + '\')"><span class="ic2">🚫</span> احجب الشخص ده</button>') +
+    '<button class="btn ghost" style="margin-top:6px" onclick="closeSheet()">إلغاء</button>' +
+  '</div>');
+}
+
+function msgMenu(i) {
+  const m = CACHE.msgs[i];
+  if (!m || !CACHE.chat) return;
+  const other = CACHE.chat.other;
+  sheet('<div>' +
+    '<div class="h1" style="margin-top:0;font-size:18px">الرسالة</div>' +
+    '<div class="sub" style="background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:11px 13px;color:var(--txt);margin-bottom:14px">' + esc(m.text) + '</div>' +
+    '<button class="rep" onclick="reportMessage(' + i + ')"><span class="ic2">🚩</span> بلّغ عن الرسالة دي</button>' +
+    '<button class="rep" onclick="blockUser(\'' + other + '\')"><span class="ic2">🚫</span> احجب الشخص ده</button>' +
+    '<button class="btn ghost" style="margin-top:6px" onclick="closeSheet()">إلغاء</button>' +
+  '</div>');
+}
+
+/* ---------------- حذف الحساب بالكامل ---------------- */
+function deleteAccount() {
+  sheet('<div>' +
+    '<div class="h1" style="margin-top:0;font-size:19px">حذف حسابك</div>' +
+    '<p class="sub">ده بيمسح نهائي: ملفك وصورتك، اللايكات والتخطيات اللي عملتها، التوافقات، الرسايل اللي بينك وبين الناس، الحجب اللي عملته، والبلاغات اللي بعتها — وكمان حساب الدخول نفسه، فمش هتقدر تدخل بالإيميل ده تاني.</p>' +
+    '<div class="field"><label>كلمة السر (للتأكيد)</label><input id="d-pass" type="password" dir="ltr" autocomplete="current-password"></div>' +
+    '<button class="btn" style="background:linear-gradient(135deg,#ff3d7f,#ff7a3d)" id="btn-del" onclick="doDeleteAccount()">امسح حسابي خالص</button>' +
+    '<button class="btn ghost" style="margin-top:9px" onclick="closeSheet()">إلغاء</button>' +
+  '</div>');
+}
+
+async function doDeleteAccount() {
+  const pass = val('d-pass');
+  if (!pass) return toast('اكتب كلمة السر');
+  const user = auth.currentUser;
+  if (!user) return toast('مش مسجل دخول');
+  const btn = document.getElementById('btn-del');
+  if (btn) { btn.disabled = true; btn.textContent = 'بيتمسح…'; }
+  try {
+    await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, pass));
+  } catch (e) {
+    toast('كلمة السر غلط');
+    if (btn) { btn.disabled = false; btn.textContent = 'امسح حسابي خالص'; }
+    return;
+  }
+  const uid = user.uid;
+  const fails = [];
+
+  try {
+    const a = await SWIPES.where('by', '==', uid).get();
+    const b = await SWIPES.where('target', '==', uid).get();
+    const refs = [];
+    a.forEach(function (d) { refs.push(d.ref); });
+    b.forEach(function (d) { if (refs.indexOf(d.ref) < 0) refs.push(d.ref); });
+    for (let i = 0; i < refs.length; i += 400) {
+      const bat = db.batch();
+      refs.slice(i, i + 400).forEach(function (r) { bat.delete(r); });
+      await bat.commit();
     }
-  } catch (e) {}
-  try { await PROFILES.doc(ME.uid).delete(); } catch (e) {}
-  try { await ME.delete(); } catch (e) {}
-  logout();
+  } catch (e) { fails.push('لايكات'); }
+
+  try {
+    const ms = await MATCHES.where('users', 'array-contains', uid).get();
+    const refs = [];
+    ms.forEach(function (d) { refs.push(d.ref); });
+    for (let i = 0; i < refs.length; i++) {
+      const items = await refs[i].collection('items').get();
+      const ir = [];
+      items.forEach(function (x) { ir.push(x.ref); });
+      for (let j = 0; j < ir.length; j += 400) {
+        const bat2 = db.batch();
+        ir.slice(j, j + 400).forEach(function (r) { bat2.delete(r); });
+        await bat2.commit();
+      }
+      await refs[i].delete();
+    }
+  } catch (e) { fails.push('توافقات ورسايل'); }
+
+  try {
+    const bl = await BLOCKS.where('by', '==', uid).get();
+    if (bl.size) {
+      const bat3 = db.batch();
+      bl.forEach(function (d) { bat3.delete(d.ref); });
+      await bat3.commit();
+    }
+  } catch (e) { fails.push('حجب'); }
+
+  try {
+    const rp = await REPORTS.where('by', '==', uid).get();
+    if (rp.size) {
+      const bat4 = db.batch();
+      rp.forEach(function (d) { bat4.delete(d.ref); });
+      await bat4.commit();
+    }
+  } catch (e) { fails.push('بلاغات'); }
+
+  try { await PROFILES.doc(uid).delete(); } catch (e) { fails.push('الملف'); }
+
+  try {
+    await user.delete();
+  } catch (e) {
+    closeSheet();
+    toast('اتمسح كل حاجة ما عدا حساب الدخول — سجل خروج وادخل تاني وجرب الحذف تاني');
+    logout();
+    return;
+  }
+
+  closeSheet();
+  clearSession();
+  stopPoll();
+  go('landing');
+  if (fails.length) toast('اتمسح الحساب، بس فاضل: ' + fails.join('، '));
+  else toast('اتمسح حسابك بالكامل ✅');
 }
 
 function shareSite() {
@@ -877,6 +1120,13 @@ async function loadOrder() {
 /* ---------------- boot ---------------- */
 (function boot() {
   renderInts();
+  const dobEl = document.getElementById('f-dob');
+  if (dobEl) {
+    const t18 = new Date(); t18.setFullYear(t18.getFullYear() - 18);
+    dobEl.max = t18.toISOString().slice(0, 10);
+    const t90 = new Date(); t90.setFullYear(t90.getFullYear() - 90);
+    dobEl.min = t90.toISOString().slice(0, 10);
+  }
   const photoEl = document.getElementById('f-photo');
   if (photoEl) photoEl.addEventListener('change', function (e) {
     const f = e.target.files && e.target.files[0];
@@ -895,3 +1145,4 @@ async function loadOrder() {
     } catch (e) { go('landing'); }
   });
 })();
+
