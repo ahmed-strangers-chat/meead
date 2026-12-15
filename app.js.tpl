@@ -22,6 +22,22 @@ const GRADS = [
   ['#a63bff','#4dabff'], ['#ff7aa8','#ff3d7f']
 ];
 
+/* المدن: الاسم، البلد، وخط الطول والعرض — للترشيح بالقرب */
+const CITIES = [
+  ['القاهرة', 'مصر', 30.04, 31.24],
+  ['الجيزة', 'مصر', 30.01, 31.21],
+  ['الإسكندرية', 'مصر', 31.20, 29.92],
+  ['جدة', 'السعودية', 21.49, 39.19],
+  ['الرياض', 'السعودية', 24.71, 46.68],
+  ['دبي', 'الإمارات', 25.20, 55.27],
+  ['الدوحة', 'قطر', 25.29, 51.53],
+  ['عمّان', 'الأردن', 31.95, 35.93],
+  ['بيروت', 'لبنان', 33.89, 35.50],
+  ['الدار البيضاء', 'المغرب', 33.57, -7.59],
+  ['تونس', 'تونس', 36.81, 10.18],
+  ['بغداد', 'العراق', 33.31, 44.36]
+];
+
 firebase.initializeApp(FIREBASE_CONFIG);
 const auth = firebase.auth();
 const db = firebase.firestore();
@@ -35,7 +51,7 @@ let PROFILE = null;
 let signingUp = false;
 let appReady = false;
 let CACHE = {
-  profiles: [], byUser: {}, swiped: new Set(), likeCount: 0,
+  profiles: [], byUser: {}, swiped: new Set(), likeCount: 0, scope: '',
   matches: [], lastMsg: {}, likesYou: [], chat: null, msgs: [], timer: null
 };
 
@@ -55,7 +71,7 @@ function friendly(e) {
 /* ---------------- session ---------------- */
 function clearSession() {
   ME = null; PROFILE = null; appReady = false;
-  CACHE = { profiles: [], byUser: {}, swiped: new Set(), likeCount: 0, matches: [], lastMsg: {}, likesYou: [], chat: null, msgs: [], timer: null };
+  CACHE = { profiles: [], byUser: {}, swiped: new Set(), likeCount: 0, scope: '', matches: [], lastMsg: {}, likesYou: [], chat: null, msgs: [], timer: null };
 }
 function logout() {
   stopPoll();
@@ -110,6 +126,38 @@ function shrink(file) {
   });
 }
 
+/* ---------------- المدن والترشيح ---------------- */
+function cityInfo(name) { for (let i = 0; i < CITIES.length; i++) { if (CITIES[i][0] === name) return CITIES[i]; } return null; }
+function countryOf(name) { const c = cityInfo(name); return c ? c[1] : ''; }
+function distKm(a, b) {
+  const A = cityInfo(a), B = cityInfo(b);
+  if (!A || !B) return 99999;
+  const R = 6371;
+  const dLat = (B[2] - A[2]) * Math.PI / 180, dLon = (B[3] - A[3]) * Math.PI / 180;
+  const la1 = A[2] * Math.PI / 180, la2 = B[2] * Math.PI / 180;
+  const h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)));
+}
+function defaultSeek(gender) { return gender === 'ولد' ? 'women' : (gender === 'بنت' ? 'men' : 'any'); }
+function seekOf(p) { return (p && p.seeking) ? p.seeking : defaultSeek(p && p.gender); }
+function syncSeek() {
+  const g = val('f-gender');
+  const s = document.getElementById('f-seek');
+  if (s) s.value = defaultSeek(g);
+}
+/* كل واحد يشوف الناس اللي تناسبه، والناس اللي هو يناسبهم */
+function wants(me, other) {
+  const mySeek = seekOf(me), theirSeek = seekOf(other);
+  const og = (other && other.gender) || '', mg = (me && me.gender) || '';
+  if (mySeek === 'men' && og !== 'ولد') return false;
+  if (mySeek === 'women' && og !== 'بنت') return false;
+  if (theirSeek === 'men' && mg !== 'ولد') return false;
+  if (theirSeek === 'women' && mg !== 'بنت') return false;
+  return true;
+}
+function genderOpts(cur) { return ['ولد', 'بنت', 'مش مهم'].map(function (g) { return '<option' + (g === cur ? ' selected' : '') + '>' + g + '</option>'; }).join(''); }
+function seekOpts(cur) { return [['men', 'ولد'], ['women', 'بنت'], ['any', 'الكل']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); }
+
 /* ---------------- routing ---------------- */
 const VIEWS = ['landing', 'signup', 'discover', 'likes', 'chats', 'chat', 'account'];
 let current = 'landing';
@@ -146,6 +194,7 @@ async function saveSignup() {
   const a = parseInt(val('f-age'), 10);
   const c = val('f-city');
   const g = val('f-gender');
+  const sk = val('f-seek') || defaultSeek(g);
   const b = val('f-bio').trim();
   const email = val('f-email').trim().toLowerCase();
   const pass = val('f-pass');
@@ -167,7 +216,7 @@ async function saveSignup() {
     let photo = '';
     if (file) { try { photo = await shrink(file); } catch (e) { photo = ''; } }
     const doc = {
-      uid: ME.uid, name: n, age: a, gender: g, city: c, bio: b,
+      uid: ME.uid, name: n, age: a, gender: g, city: c, country: countryOf(c), seeking: sk, bio: b,
       interests: picked.slice(), photo: photo, plan: 'free', active: true,
       createdAt: Date.now(), lastSeen: Date.now()
     };
@@ -232,19 +281,7 @@ async function startApp() {
 
 /* ---------------- deck ---------------- */
 async function loadDeck() {
-  const results = await Promise.all([
-    PROFILES.limit(50).get(),
-    SWIPES.where('by', '==', ME.uid).get()
-  ]);
-  const pr = results[0], sw = results[1];
-  const list = [];
-  pr.forEach(function (d) {
-    const p = d.data();
-    p.uid = p.uid || d.id;
-    if (p.active !== false && p.uid !== ME.uid) list.push(p);
-  });
-  list.sort(function (x, y) { return (y.createdAt || 0) - (x.createdAt || 0); });
-  CACHE.profiles = list;
+  const sw = await SWIPES.where('by', '==', ME.uid).get();
   CACHE.swiped = new Set();
   let likes = 0;
   const start = dayStart();
@@ -254,6 +291,43 @@ async function loadDeck() {
     if (s.dir === 'like' && (s.createdAt || 0) >= start) likes++;
   });
   CACHE.likeCount = likes;
+
+  const me = PROFILE || {};
+  const myCity = me.city || '';
+  const myCountry = me.country || countryOf(myCity);
+  const seen = {};
+  const buckets = { city: [], country: [], world: [] };
+
+  function take(p) {
+    p.uid = p.uid || p.id;
+    if (!p.uid || p.uid === ME.uid) return;
+    if (p.active === false) return;
+    if (seen[p.uid]) return;
+    if (!wants(me, p)) return;
+    seen[p.uid] = 1;
+    if (myCity && p.city === myCity) buckets.city.push(p);
+    else if (myCountry && ((p.country || countryOf(p.city)) === myCountry)) buckets.country.push(p);
+    else buckets.world.push(p);
+  }
+
+  if (myCity) {
+    const r1 = await PROFILES.where('city', '==', myCity).limit(40).get();
+    r1.forEach(function (d) { const p = d.data(); p.uid = p.uid || d.id; take(p); });
+  }
+  if (buckets.city.length < 12) {
+    const r2 = await PROFILES.limit(40).get();
+    r2.forEach(function (d) { const p = d.data(); p.uid = p.uid || d.id; take(p); });
+  }
+
+  buckets.city.sort(function (x, y) { return (y.createdAt || 0) - (x.createdAt || 0); });
+  buckets.country.sort(function (x, y) { return distKm(myCity, x.city) - distKm(myCity, y.city); });
+  buckets.world.sort(function (x, y) { return distKm(myCity, x.city) - distKm(myCity, y.city); });
+
+  CACHE.profiles = buckets.city.concat(buckets.country, buckets.world);
+  if (buckets.city.length) CACHE.scope = 'ناس في ' + myCity + ' الأول';
+  else if (buckets.country.length) CACHE.scope = 'مفيش حد في ' + myCity + ' لسه — أقرب الناس ليك في ' + myCountry;
+  else if (buckets.world.length) CACHE.scope = 'مفيش حد قريب منك لسه — دي ملفات من مدن تانية';
+  else CACHE.scope = '';
   renderDeck();
 }
 
@@ -266,6 +340,8 @@ function renderDeck() {
   const list = deckList();
   const q = document.getElementById('quota-line');
   if (q) q.textContent = isPremium() ? 'إعجابات غير محدودة ⚡' : 'متبقّي ' + quotaLeft() + ' إعجاب النهاردة';
+  const sc = document.getElementById('deck-scope');
+  if (sc) sc.textContent = list.length ? (CACHE.scope || '') : '';
 
   if (!list.length) {
     d.innerHTML = '<div class="empty"><div class="e">💫</div><b>مفيش ملفات جديدة دلوقتي</b>' +
@@ -564,6 +640,10 @@ function openEdit() {
       '<div class="field" style="flex:1"><label>السن</label><input id="e-age" type="number" value="' + (u.age || '') + '"></div>' +
       '<div class="field" style="flex:1"><label>المدينة</label><input id="e-city" value="' + esc(u.city || '') + '"></div>' +
     '</div>' +
+    '<div class="row">' +
+      '<div class="field" style="flex:1"><label>أنا</label><select id="e-gender">' + genderOpts(u.gender) + '</select></div>' +
+      '<div class="field" style="flex:1"><label>بيدور على</label><select id="e-seek">' + seekOpts(seekOf(u)) + '</select></div>' +
+    '</div>' +
     '<div class="field"><label>نبذة</label><input id="e-bio" value="' + esc(u.bio || '') + '" maxlength="90"></div>' +
     '<div class="field"><label>اهتمامات</label><div class="chips" id="e-int"></div></div>' +
     '<div class="field"><label>صورة جديدة (اختياري)</label><input id="e-photo" type="file" accept="image/*" style="padding:11px;font-size:12.5px"></div>' +
@@ -587,6 +667,8 @@ async function saveEdit() {
   const a = parseInt(document.getElementById('e-age').value, 10);
   const c = document.getElementById('e-city').value.trim() || '—';
   const b = document.getElementById('e-bio').value.trim();
+  const g = document.getElementById('e-gender').value;
+  const sk = document.getElementById('e-seek').value;
   if (n.length < 2) return toast('اكتب اسمك');
   if (!a || a < 18) return toast('لازم ١٨+');
   const fileEl = document.getElementById('e-photo');
@@ -595,7 +677,7 @@ async function saveEdit() {
   const btn = document.getElementById('btn-edit');
   if (btn) { btn.disabled = true; btn.textContent = 'بيتحفظ…'; }
   try {
-    const upd = { name: n, age: a, city: c, bio: b, interests: picked.slice(), lastSeen: Date.now() };
+    const upd = { name: n, age: a, city: c, country: countryOf(c), gender: g, seeking: sk, bio: b, interests: picked.slice(), lastSeen: Date.now() };
     if (file) { try { upd.photo = await shrink(file); } catch (e) {} }
     await PROFILES.doc(ME.uid).update(upd);
     PROFILE = Object.assign({}, PROFILE, upd);

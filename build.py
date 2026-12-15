@@ -1,4 +1,4 @@
-import json, re, sys, io, os
+import json, io
 
 SRC = '/downloads/meead-source-2026-12-15-41d3765d.html'
 TPL = '/downloads/meead/app.js.tpl'
@@ -12,18 +12,49 @@ cfg = json.load(io.open(CFG, encoding='utf-8'))
 head, sep, _tail = src.partition('<script>')
 assert sep, 'no script tag'
 
-# --- copy fix 1: the false "100% real users" stat ---
-old_stat = '<div class="stat"><b>\u0645\u0633\u062a\u062e\u062f\u0645\u064a\u0646</b><span>\u062d\u0642\u064a\u0642\u064a\u064a\u0646 \u0661\u0660\u0660\u066a</span></div>'
-new_stat = '<div class="stat"><b>\u0661\u0668+</b><span>\u0644\u0644\u0643\u0628\u0627\u0631 \u0628\u0633</span></div>'
-if old_stat in head:
-    head = head.replace(old_stat, new_stat)
-    print('stat fixed')
-else:
-    print('WARNING: stat string not found')
+
+def must_replace(text, old, new, label):
+    if old not in text:
+        raise SystemExit('MISSING: ' + label)
+    print('ok:', label)
+    return text.replace(old, new)
+
+
+# 1) the false "100% real users" stat
+head = must_replace(
+    head,
+    '<div class="stat"><b>\u0645\u0633\u062a\u062e\u062f\u0645\u064a\u0646</b><span>\u062d\u0642\u064a\u0642\u064a\u064a\u0646 \u0661\u0660\u0660\u066a</span></div>',
+    '<div class="stat"><b>\u0661\u0668+</b><span>\u0644\u0644\u0643\u0628\u0627\u0631 \u0628\u0633</span></div>',
+    'stat row'
+)
+
+# 2) gender + "looking for" at signup
+head = must_replace(
+    head,
+    '    <div class="field"><label>\u0623\u0646\u0627</label>\n'
+    '      <select id="f-gender"><option>\u0648\u0644\u062f</option><option>\u0628\u0646\u062a</option><option>\u0645\u0634 \u0645\u0647\u0645</option></select>\n'
+    '    </div>',
+    '    <div class="row">\n'
+    '      <div class="field" style="flex:1"><label>\u0623\u0646\u0627</label>\n'
+    '        <select id="f-gender" onchange="syncSeek()"><option>\u0648\u0644\u062f</option><option>\u0628\u0646\u062a</option><option>\u0645\u0634 \u0645\u0647\u0645</option></select>\n'
+    '      </div>\n'
+    '      <div class="field" style="flex:1"><label>\u0628\u064a\u062f\u0648\u0631 \u0639\u0644\u0649</label>\n'
+    '        <select id="f-seek"><option value="women">\u0628\u0646\u062a</option><option value="men">\u0648\u0644\u062f</option><option value="any">\u0627\u0644\u0643\u0644</option></select>\n'
+    '      </div>\n'
+    '    </div>',
+    'gender + seeking fields'
+)
+
+# 3) the line that says what the deck is showing
+head = must_replace(
+    head,
+    '<div class="sub" style="margin:2px 0 0" id="quota-line">\u2014</div>',
+    '<div class="sub" style="margin:2px 0 0" id="quota-line">\u2014</div>\n'
+    '        <div class="sub" style="margin:6px 0 0;font-size:11.5px;opacity:.9" id="deck-scope"></div>',
+    'deck scope line'
+)
 
 js = tpl.replace('__FB_CONFIG__', json.dumps(cfg, ensure_ascii=False, indent=2))
-
-# sanity: no leftover placeholder
 assert '__FB_CONFIG__' not in js
 
 SDK = ('<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>\n'
@@ -35,3 +66,5 @@ print('wrote', OUT, len(out), 'bytes')
 
 for bad in ['01000000000', 'name@instapay', '201000000000', '\u0661\u0660\u0660\u066a']:
     print(('STILL PRESENT: ' if bad in out else 'gone: ') + bad)
+for need in ['VODAFONE_NUMBER_HERE', 'INSTAPAY_HERE', 'WHATSAPP_NUMBER_HERE', 'payReady', 'deck-scope', 'f-seek', 'e-seek']:
+    print(('has: ' if need in out else 'MISSING: ') + need)
