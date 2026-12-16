@@ -96,7 +96,7 @@ service cloud.firestore {
         && request.resource.data.amount in [99, 199]
         && request.resource.data.plan in ['بلس', 'جولد']
         && request.resource.data.keys().hasOnly(['user', 'plan', 'amount', 'status', 'code', 'name', 'contact', 'address', 'createdAt']);
-      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note'])
         && request.resource.data.status in ['active', 'canceled'];
       allow delete: if admin();
     }
