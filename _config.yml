@@ -1,0 +1,10 @@
+# ملفات مش جزء من الموقع — متتقدّمش على GitHub Pages
+exclude:
+  - build.py
+  - seed_test.py
+  - make_icons.py
+  - fbconfig.json
+  - firestore.rules
+  - app.js.tpl
+  - admin.tpl.html
+  - README.txt
