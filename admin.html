@@ -79,7 +79,7 @@
   <div id="v-panel" class="hide">
     <div class="top">
       <div>
-        <h1>طلبات ميعاد</h1>
+        <h1 id="panel-title">إدارة ميعاد</h1>
         <p class="sub" id="who"></p>
       </div>
       <button class="sm" onclick="doLogout()">خروج</button>
@@ -144,7 +144,11 @@ const PROFILES = db.collection('profiles');
 const ORDERS = db.collection('orders');
 const REPORTS = db.collection('reports');
 
-let STATE = { orders: [], profiles: [], byUid: {}, reports: [], tab: 'pending' };
+/* الدفع مقفول في التطبيق دلوقتي: خلي PAID: false تخفي تابات الطلبات وتفضل البلاغات بس.
+   لما الدفع يرجع، خليها true (هي و paid في index.html). */
+const PAID = false;
+
+let STATE = { orders: [], profiles: [], byUid: {}, reports: [], tab: PAID ? 'pending' : 'reports' };
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -168,7 +172,7 @@ function ago(ts) {
   if (h < 24) return 'قبل ' + h + ' ساعة';
   return 'قبل ' + Math.floor(h / 24) + ' يوم';
 }
-function money(n) { return (n === 199 ? '١٩٩' : n === 99 ? '٩٩' : String(n)) + ' ج.م'; }
+function money(n) { return String(n) + ' ج.م'; }
 
 /* ---------- auth ---------- */
 async function doLogin() {
@@ -208,6 +212,10 @@ auth.onAuthStateChanged(async function (u) {
   }
   $('v-panel').classList.remove('hide');
   $('who').textContent = u.email || '';
+  if (!PAID) {
+    ['t-pending', 't-code', 't-active'].forEach(function (id) { var e = $(id); if (e) e.classList.add('hide'); });
+    setTab('reports');
+  }
   loadAll(true);
 });
 

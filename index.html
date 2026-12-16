@@ -190,7 +190,7 @@ input,textarea,select{font-family:inherit}
       <div class="stats">
         <div class="stat"><b>١٨+</b><span>للكبار بس</span></div>
         <div class="stat"><b>شات</b><span>لحظي</span></div>
-        <div class="stat"><b>مجاني</b><span>١٠ إعجابات يوميًا</span></div>
+        <div class="stat"><b>مجاني</b><span>كل حاجة مفتوحة</span></div>
       </div>
     </div>
     <div class="feat">
@@ -249,12 +249,12 @@ input,textarea,select{font-family:inherit}
         <div class="sub" style="margin:2px 0 0" id="quota-line">—</div>
         <div class="sub" style="margin:6px 0 0;font-size:11.5px;opacity:.9" id="deck-scope"></div>
       </div>
-      <button class="badge" onclick="openPlans()">⚡ بلس</button>
+      <button class="badge hide" id="plans-badge" onclick="openPlans()">⚡ بلس</button>
     </div>
     <div class="deck" id="deck"></div>
     <div class="acts">
       <button class="act no" onclick="swipeBtn('no')">✕</button>
-      <button class="act star" onclick="openPlans()">★</button>
+      <button class="act star hide" id="star-btn" onclick="openPlans()">★</button>
       <button class="act yes" onclick="swipeBtn('yes')">♥</button>
     </div>
   </section>
@@ -300,14 +300,14 @@ input,textarea,select{font-family:inherit}
       </div>
     </div>
     <div class="card" style="margin-bottom:12px">
-      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:9px"><span>حالة الحساب</span><b id="me-plan">مجاني</b></div>
-      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:9px"><span>إعجابات النهاردة</span><b id="me-quota">—</b></div>
+      <div id="row-plan" style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:9px"><span>حالة الحساب</span><b id="me-plan">مجاني</b></div>
+      <div id="row-quota" style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:9px"><span>إعجابات النهاردة</span><b id="me-quota">—</b></div>
       <div style="display:flex;justify-content:space-between;font-size:13.5px"><span>التوافقات</span><b id="me-matches">0</b></div>
     </div>
-    <button class="btn gold" onclick="openPlans()">⚡ ترقية لبلس / جولد</button>
+    <button class="btn gold hide" id="btn-upgrade" onclick="openPlans()">⚡ ترقية لبلس / جولد</button>
     <button class="btn ghost" style="margin-top:10px" onclick="openEdit()">تعديل الملف</button>
     <button class="btn ghost" style="margin-top:10px" onclick="shareSite()">شارك الموقع 📤</button>
-    <button class="btn ghost" style="margin-top:10px" onclick="openPlans(true)">طرق الدفع</button>
+    <button class="btn ghost hide" id="btn-pay" style="margin-top:10px" onclick="openPlans(true)">طرق الدفع</button>
     <div class="card" style="margin-top:14px">
       <div style="font-size:13.5px;font-weight:800;margin-bottom:10px">الأمان</div>
       <button class="btn ghost" style="margin-top:0" onclick="openBlocked()">الأشخاص المحجوبين 🚫</button>
@@ -341,15 +341,22 @@ input,textarea,select{font-family:inherit}
    ميعاد — نسخة Firebase: بيانات حقيقية وقواعد أمان على السيرفر
    ============================================================ */
 
+/* ============================================================
+   الدفع كله ورا المفتاح ده — دلوقتي التطبيق مجاني بالكامل.
+   عشان ترجّع الخطط والدفع (تعديل واحد):
+     paid: true  و  payReady: true
+     + حط السعر في price، وحط عنوان إنستاباي في instapay
+   كل الكود بتاع الخطط والدفع لسه موجود تحت زي ما هو.
+   ============================================================ */
 const CONFIG = {
+  paid: false,
   freeLikesPerDay: 10,
   plans: {
-    plus: { name: 'بلس',  price: '٩٩',  cur: 'ج.م' },
-    gold: { name: 'جولد', price: '١٩٩', cur: 'ج.م' }
+    plus: { name: 'بلس',  price: '', cur: 'ج.م' },
+    gold: { name: 'جولد', price: '', cur: 'ج.م' }
   },
-  // ↓↓↓ الدفع: إنستاباي بس — عنوان بس، من غير أي رقم تليفون. بدّل العنوان وخلي payReady: true ↓↓↓
-  payReady: true,
-  pay: { instapay: 'ahmedalshazly1212@instapay' }
+  payReady: false,
+  pay: { instapay: '' }
 };
 
 const FIREBASE_CONFIG = {
@@ -438,7 +445,10 @@ function dayStart() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.get
 function timeStr(s) { const d = (typeof s === 'number') ? new Date(s) : dparse(s); if (isNaN(d)) return ''; return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 function grad(id) { let h = 0; const s = String(id == null ? '' : id); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return GRADS[h % GRADS.length]; }
 function isPremium() { return !!(PROFILE && PROFILE.plan && PROFILE.plan !== 'free'); }
-function quotaLeft() { return isPremium() ? 9999 : Math.max(0, CONFIG.freeLikesPerDay - CACHE.likeCount); }
+/* paid: false معناها كل حاجة مفتوحة للكل: إعجابات غير محدودة والإعجابات اللي جاتلك ظاهرة */
+function allFree() { return !CONFIG.paid; }
+function likesUnlocked() { return allFree() || isPremium(); }
+function quotaLeft() { return likesUnlocked() ? 9999 : Math.max(0, CONFIG.freeLikesPerDay - CACHE.likeCount); }
 function cardOf(p) {
   const nm = p.name || '?';
   const id = p.uid || p.id || nm;
@@ -715,7 +725,7 @@ function renderDeck() {
   const d = document.getElementById('deck');
   const list = deckList();
   const q = document.getElementById('quota-line');
-  if (q) q.textContent = isPremium() ? 'إعجابات غير محدودة ⚡' : 'متبقّي ' + quotaLeft() + ' إعجاب النهاردة';
+  if (q) q.textContent = allFree() ? 'كل حاجة مجانية — إعجابات غير محدودة' : (isPremium() ? 'إعجابات غير محدودة ⚡' : 'متبقّي ' + quotaLeft() + ' إعجاب النهاردة');
   const sc = document.getElementById('deck-scope');
   if (sc) sc.textContent = list.length ? (CACHE.scope || '') : '';
 
@@ -860,7 +870,7 @@ async function loadLikesYou() {
 function renderLikes() {
   const box = document.getElementById('likes-list');
   const sub = document.getElementById('likes-sub');
-  const unlocked = isPremium();
+  const unlocked = likesUnlocked();
   const list = CACHE.likesYou;
   sub.textContent = unlocked
     ? 'دول أشخاص عجبوا بملفك — اضغط على أي حد وابدأ.'
@@ -1004,11 +1014,11 @@ function renderAccount() {
   document.getElementById('me-name').textContent = p.n + ', ' + (p.a || '');
   document.getElementById('me-meta').textContent = '📍 ' + p.c + ' · ' + (p.ints.join(' · ') || 'بدون اهتمامات');
   const pend = CACHE.pending;
-  document.getElementById('me-plan').textContent = isPremium()
+  document.getElementById('me-plan').textContent = allFree() ? 'مجاني للكل' : isPremium()
     ? (PROFILE.plan === 'جولد' ? 'جولد 👑' : 'بلس ⚡')
     : (pend ? ((pend.plan === 'جولد' ? 'جولد' : 'بلس') + ' — في انتظار التفعيل ⏳') : 'مجاني');
   document.getElementById('me-plan').style.color = (isPremium() || pend) ? 'var(--gold)' : 'var(--mut)';
-  document.getElementById('me-quota').textContent = isPremium() ? 'غير محدود' : quotaLeft() + ' / ' + CONFIG.freeLikesPerDay;
+  document.getElementById('me-quota').textContent = likesUnlocked() ? 'غير محدود' : quotaLeft() + ' / ' + CONFIG.freeLikesPerDay;
   document.getElementById('me-matches').textContent = CACHE.matches.length;
 }
 
@@ -1327,6 +1337,7 @@ function sheet(html) {
 function closeSheet() { document.getElementById('sheet-root').innerHTML = ''; }
 
 function paywall() {
+  if (allFree()) return;
   sheet('<div style="text-align:center">' +
     '<div style="font-size:40px">💗</div>' +
     '<div class="h1" style="margin:10px 0 6px">خلصت إعجاباتك النهاردة</div>' +
@@ -1451,6 +1462,7 @@ async function markPaid(name, amount) {
 
 async function loadOrder() {
   CACHE.pending = null;
+  if (!CONFIG.paid) return;
   try {
     const snap = await ORDERS.where('user', '==', ME.uid).get();
     let best = null;
@@ -1466,6 +1478,13 @@ async function loadOrder() {
 /* ---------------- boot ---------------- */
 (function boot() {
   renderInts();
+  /* الدفع مقفول دلوقتي: نخفي كل زرار/سطر ليه بدل ما نشيله من الكود */
+  if (!CONFIG.paid) {
+    ['plans-badge', 'star-btn', 'btn-upgrade', 'btn-pay', 'row-plan', 'row-quota'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hide');
+    });
+  }
   const dobEl = document.getElementById('f-dob');
   if (dobEl) {
     const t18 = new Date(); t18.setFullYear(t18.getFullYear() - 18);
