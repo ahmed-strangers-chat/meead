@@ -172,7 +172,7 @@ function ago(ts) {
   if (h < 24) return 'قبل ' + h + ' ساعة';
   return 'قبل ' + Math.floor(h / 24) + ' يوم';
 }
-function money(n) { return String(n) + ' ج.م'; }
+function money(n) { return String(n); }
 
 /* ---------- auth ---------- */
 async function doLogin() {
