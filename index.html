@@ -345,18 +345,18 @@ input,textarea,select{font-family:inherit}
    الدفع كله ورا المفتاح ده — دلوقتي التطبيق مجاني بالكامل.
    عشان ترجّع الخطط والدفع (تعديل واحد):
      paid: true  و  payReady: true
-     + حط السعر في price، وحط عنوان إنستاباي في instapay
+     + حط السعر في price، وحط عنوان الدفع في address
    كل الكود بتاع الخطط والدفع لسه موجود تحت زي ما هو.
    ============================================================ */
 const CONFIG = {
   paid: false,
   freeLikesPerDay: 10,
   plans: {
-    plus: { name: 'بلس',  price: '', cur: 'ج.م' },
-    gold: { name: 'جولد', price: '', cur: 'ج.م' }
+    plus: { name: 'بلس',  price: '', cur: '' },
+    gold: { name: 'جولد', price: '', cur: '' }
   },
   payReady: false,
-  pay: { instapay: '' }
+  pay: { address: '' }
 };
 
 const FIREBASE_CONFIG = {
@@ -1322,7 +1322,7 @@ function shareSite() {
 /* ---------------- الدفع: كود المستخدم + نسخ العنوان ---------------- */
 function myCode() { return (ME && ME.uid) ? ME.uid.slice(0, 6).toUpperCase() : '—'; }
 function copyAddr() {
-  const a = CONFIG.pay.instapay;
+  const a = CONFIG.pay.address;
   if (navigator.clipboard) {
     navigator.clipboard.writeText(a).then(function () { toast('اتنسخ ✅'); }).catch(function () { toast(a); });
     return;
@@ -1357,15 +1357,15 @@ function payBlock(showPay) {
   if (!showPay) {
     return '<button class="btn ghost" style="margin-top:2px" onclick="openPlans(true)">عرض طرق الدفع</button>';
   }
-  return instapayBlock();
+  return payAddressBlock();
 }
 
-function instapayBlock() {
+function payAddressBlock() {
   return '<div style="margin-top:16px">' +
     '<div style="font-size:13.5px;font-weight:800;margin-bottom:9px">الدفع</div>' +
     '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px">' +
-      '<span style="font-size:12.5px;color:var(--mut)">إنستاباي</span>' +
-      '<b dir="ltr" style="font-size:12.5px;letter-spacing:.2px;word-break:break-all;text-align:right">' + esc(CONFIG.pay.instapay) + '</b>' +
+      '<span style="font-size:12.5px;color:var(--mut)">عنوان الدفع</span>' +
+      '<b dir="ltr" style="font-size:12.5px;letter-spacing:.2px;word-break:break-all;text-align:right">' + esc(CONFIG.pay.address) + '</b>' +
     '</div>' +
     '<button class="btn ghost" style="margin-top:9px" onclick="copyAddr()">انسخ العنوان</button>' +
     '<div class="note">حوّل المبلغ على العنوان ده من تطبيق بنكك، وبعدها اضغط «حوّلت» — التفعيل بيتم يدويًا في أقرب وقت.</div>' +
@@ -1422,10 +1422,10 @@ function requestPlan(name) {
     '</div>' +
     '<div class="price" style="margin:6px 0 16px">' + money + ' ' + CONFIG.plans.plus.cur + ' <small>/ شهر</small></div>' +
     '<div class="card" style="border-style:dashed">' +
-      '<div style="font-size:13px;font-weight:800;margin-bottom:9px">١ · ابعت ' + money + ' ج.م على إنستاباي</div>' +
+      '<div style="font-size:13px;font-weight:800;margin-bottom:9px">١ · ابعت ' + money + ' على عنوان الدفع</div>' +
       '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 13px">' +
         '<span style="font-size:12.5px;color:var(--mut)">العنوان</span>' +
-        '<b dir="ltr" style="font-size:12.5px;word-break:break-all;text-align:right">' + esc(CONFIG.pay.instapay) + '</b>' +
+        '<b dir="ltr" style="font-size:12.5px;word-break:break-all;text-align:right">' + esc(CONFIG.pay.address) + '</b>' +
       '</div>' +
       '<button class="btn ghost" style="margin-top:9px" onclick="copyAddr()">انسخ العنوان</button>' +
       '<div class="note" style="margin:14px 0 0">٢ · لو تطبيق بنكك فيه خانة ملاحظات، اكتب كودك: <b style="color:var(--gold)">' + myCode() + '</b></div>' +
